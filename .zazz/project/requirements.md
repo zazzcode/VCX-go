@@ -59,7 +59,7 @@ Numbered so that specifications can cite them and tests can name them. The last 
 | ID | Requirement | Step |
 | --- | --- | --- |
 | FR-6.1 | The gateway serves one GraphQL schema at `POST` and `GET /graphql`, owned by the gateway and resolved by calls to the services over gRPC | 1 |
-| FR-6.2 | `User` carries the fields VCX-nestjs gives it from all three services (`wallets`, `orders`, `trades`, `ledger`, `alerts`, `deliveries`, `webhookUrl`, `notificationSettings`); the gateway resolves each from the service that owns it | 1, 2 |
+| FR-6.2 | `User` carries the fields VCX-nestjs's composed schema gives it: those of `accounts`, `orders` from `trading`, and `alerts`, `webhookUrl` and `notificationSettings` from `notifications`. The gateway resolves each from the service that owns it | 1, 2 |
 | FR-6.3 | The gateway serves under `/api/v1` every REST route VCX-nestjs serves, its own and those it passed through, with the same path, method, status, headers that matter (cookies, content type, content disposition) and JSON shape | 1, 2 |
 | FR-6.4 | The services listen on loopback only, speak gRPC over TLS only, and ask every caller for a certificate the run's authority signed, except where a scenario says otherwise | 1 |
 | FR-6.5 | The gateway serves an OpenAPI document for its REST routes | 2 |

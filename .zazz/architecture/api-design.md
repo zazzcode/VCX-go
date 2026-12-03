@@ -47,7 +47,7 @@ There is no `/internal/*` and no subgraph: what the first lab's gateway forwarde
 
 | VCX-nestjs | VCX-go |
 | --- | --- |
-| `User @key(fields: "id")`, extended by `trading` and `notifications` | `User`, with every field; `User.wallets`, `User.orders`, `User.trades`, `User.ledger` resolved by `trading`; `User.alerts`, `User.deliveries`, `User.webhookUrl`, `User.notificationSettings` by `notifications` |
+| `User @key(fields: "id")`, extended by `trading` and `notifications` | `User`, with every field of the composed schema: `User.orders` resolved by `trading`; `User.alerts`, `User.webhookUrl`, `User.notificationSettings` by `notifications` |
 | `Order.user @provides(fields: "id")` | `Order.user`, resolved by `accounts.UsersByIds` (batched per request) |
 | `_entities`, `_service` on each subgraph | Gone. What `GQL-007` was becomes the gateway-only RPCs of `accounts` and `notifications`, served to any certificate holder |
 

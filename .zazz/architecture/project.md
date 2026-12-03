@@ -81,7 +81,7 @@ Why three services, why these stores, why no calls between services: unchanged f
 
 ## 6. Data ownership
 
-`User` is owned by `accounts` and keyed by `id`. `trading` and `notifications` hold rows keyed by the same fixed `userId`s from `internal/labdata`, without asking `accounts`. The gateway joins: `User.wallets` is a call to `trading` with the user's `id`; `Order.user` is a call to `accounts`. No row refers across stores with a foreign key.
+`User` is owned by `accounts` and keyed by `id`. `trading` and `notifications` hold rows keyed by the same fixed `userId`s from `internal/labdata`, without asking `accounts`. The gateway joins: `User.orders` is a call to `trading` with the user's `id`; `Order.user` is a call to `accounts`. No row refers across stores with a foreign key.
 
 ## 7. Cross-cutting concerns
 
@@ -113,7 +113,7 @@ None. Every service's HTTP client and resolver come from `internal/labnet`, whic
 
 ### 8.1 A query that crosses services
 
-`query { me { email wallets { asset balance } alerts { symbol } } }`: the gateway's `me` resolver calls `accounts.Me` with the caller's metadata; the `User.wallets` field resolver calls `trading.UserWallets(user_id)`; `User.alerts` calls `notifications.UserAlerts(user_id)`. Each service verifies the token itself. Three RPCs, one response.
+`query { me { email orders { symbol status } alerts { symbol } } }`: the gateway's `me` resolver calls `accounts.CurrentUser` with the caller's metadata; the `User.orders` field resolver calls `trading.UserOrders(user_id)`; `User.alerts` calls `notifications.UserAlerts(user_id)`. Each service verifies the token itself. Three RPCs, one response.
 
 ### 8.2 Placing an order
 

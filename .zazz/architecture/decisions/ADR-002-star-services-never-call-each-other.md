@@ -18,7 +18,7 @@ The owner's reason: the gateway's API is all a client ever needs.
 | Option | Why not |
 | --- | --- |
 | Calls between services over gRPC | A client would need to know nothing of them, but a service could no longer be built and tested alone, and four builders could not work in parallel |
-| The gateway orchestrating multi-service flows | It resolves fields that cross services (`User.wallets`), which is a join, not an orchestration. A flow with an order (tick, then alerts) stays the client's |
+| The gateway orchestrating multi-service flows | It resolves fields that cross services (`User.orders`), which is a join, not an orchestration. A flow with an order (tick, then alerts) stays the client's |
 
 ## Consequences
 

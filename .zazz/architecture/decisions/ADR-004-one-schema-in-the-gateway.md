@@ -24,4 +24,4 @@ The gateway owns one schema, `gql/schema.graphql`: the SDL VCX-nestjs's gateway 
 - `GQL-005`, `GQL-006` move to the gateway, where the graph is; `GQL-007` becomes the gateway-only RPCs of `accounts` and `notifications` served to any certificate holder.
 - gqlgen has no batching transport: `GQL-003`'s transport is written by the lab, as teams do, so that the first lab's array request works unchanged.
 - The schema file is the parity contract and the lead's; the gateway builder writes resolvers against it and asks the lead to change it.
-- Field resolvers that cross services (`User.wallets`, `Order.user`) are batched per request inside the gateway, never across requests.
+- Field resolvers that cross services (`User.orders`, `Order.user`) are batched per request inside the gateway, never across requests.
