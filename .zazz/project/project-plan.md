@@ -1,0 +1,178 @@
+# Project plan
+
+**Project Owner:** @zazzcode
+**Deliverable Owner for every step:** @zazzcode
+**Written:** 2026-12-03 (Step 0), from the owner's proposal of the same day
+**Status:** draft for the owner's review in the Step 0 pull request
+
+## Contents
+
+- [1. Objective](#1-objective)
+- [2. Background](#2-background)
+- [3. Goals and non-goals](#3-goals-and-non-goals)
+- [4. Success criteria](#4-success-criteria)
+- [5. Constraints and assumptions](#5-constraints-and-assumptions)
+- [6. The solution in one page](#6-the-solution-in-one-page)
+- [7. Build order](#7-build-order)
+- [8. Branch and PR workflow](#8-branch-and-pr-workflow)
+- [9. Risks and mitigations](#9-risks-and-mitigations)
+- [10. Decisions and open questions](#10-decisions-and-open-questions)
+
+## 1. Objective
+
+Build VCX a second time, in Go: the same fake exchange, the same fake data and the same client-facing API as VCX-nestjs, with gRPC over mutual TLS between the gateway and three services, and 101 labelled weaknesses — 74 carried from the first lab, 14 that are Go's own, 8 of gRPC and 5 of TLS — so that a scanner's report on Go can be scored.
+
+## 2. Background
+
+VCX-nestjs (released as `v1.0.0` on 2026-12-01) answers for one stack: NestJS on Node. The owner measures scanners with Semgrep CE and with zazzles, whose Code Scan and Dependency Audit do not read Go yet. This lab is the answer key their Go support is built against. The proposal's sections 1 to 4 are the background in full; this plan does not repeat them.
+
+## 3. Goals and non-goals
+
+### Goals
+
+| ID | Goal |
+| --- | --- |
+| G1 | The functional API of VCX-nestjs, unchanged at the edge: every path, method, JSON shape, error shape and GraphQL type |
+| G2 | Idiomatic Go 1.27: `net/http` and gqlgen in the gateway; grpc-go services; the MongoDB driver v2, `database/sql` with GORM beside it, `modernc.org/sqlite` |
+| G3 | gRPC with mutual TLS between the gateway and every service, a certificate authority made at every start |
+| G4 | 101 deliberate weaknesses with stable IDs, each with protected counterparts at about one and a half safe operations for every vulnerable one; the three `PROTO` IDs retired with their reason |
+| G5 | Vulnerable module versions the dependency scanner must report, with a `govulncheck` snapshot saying, per advisory, whether the vulnerable symbol is called, imported and not called, or required and not imported |
+| G6 | `go test` in three layers; Newman over the Postman collections; the VCX-nestjs gateway collection passing unchanged |
+| G7 | Documentation of every scenario, for people and for agents |
+| G8 | Schema parity with VCX-nestjs as a check that fails the build |
+
+### Non-goals
+
+- Staying up, a user interface, a production exchange.
+- HTTP on a service, or GraphQL inside a service.
+- Running the scanners in CI or committing their results: the lab is the key, not the scoreboard.
+
+## 4. Success criteria
+
+| ID | Criterion | Verified by |
+| --- | --- | --- |
+| SC1 | After Step 5, a fresh clone builds with the Go toolchain alone and starts with one command on `127.0.0.1`, needing nothing but the two one-time engine downloads; stopping it leaves no engine process, no temporary directory and no certificate file behind | The setup commands, run from a clean clone |
+| SC2 | Every one of the 101 scenarios has an ID, a catalogue entry with its span, documentation with a verified reproduction, a test proving the exploit, and a counterpart asserted inert for the identical payload, or a hardened value | `scenario:check` and the suites in CI |
+| SC3 | Ground truth is generated from one source: hashes, scanner expectations, the `govulncheck` snapshot. Drift fails CI | `scenario:check`, `audit:check` |
+| SC4 | Every OWASP Top 10:2025 category, every Top 10:2021 category and every API Security Top 10:2023 category has at least one scenario or pin | `coverage:check` |
+| SC5 | 101 scenarios in code (gateway 26, accounts 31, trading 27, notifications 17) and about 8 pins; about one and a half safe operations for every vulnerable one, counted again in Step 0 | The catalogue and the counts of each service specification |
+| SC6 | A scanner run can be scored without reading the repository, and read by span: a missed `expectedFinding: true` row is a false negative, a flagged counterpart row a false positive | `tests/expected-scanner-findings.json`, with `span` on every row |
+| SC7 | At least four modules at a vulnerable version in one service and a patched version in another | `coverage:check`, the snapshot |
+| SC8 | No scenario can be removed by a well-meaning refactor without a test failing | The suites |
+| SC9 | Every service is built and tested on its own, with no other service running | Each service's integration suite |
+| SC10 | No service calls another service, and no service module requires another's | A test over every `go.mod` and every import |
+| SC11 | The schema VCX-go serves, read by introspection, equals the one VCX-nestjs serves once the Go-only operations are set aside by name | The schema parity check, from Step 1 |
+| SC12 | The gateway collection of VCX-nestjs, the file as it is in that repository, passes against VCX-go | Step 3's Newman run |
+| SC13 | Nothing leaves the machine: every service's dialer and resolver record what they were asked for, and the record holds only loopback at stop | The stop check of the end-to-end suite |
+
+## 5. Constraints and assumptions
+
+### Constraints given by the owner (2026-12-03)
+
+- The same client-facing API and address as VCX-nestjs; gRPC inside.
+- **The star is kept**: the gateway talks to every service, no service talks to another, so that the gateway's API is all a client needs ([ADR-002](../architecture/decisions/ADR-002-star-services-never-call-each-other.md)).
+- **TLS inside**: a certificate made at every start, mutual TLS, with the `TLS` family ([ADR-003](../architecture/decisions/ADR-003-grpc-over-mutual-tls-inside.md)).
+- **The scanners measured are Semgrep CE and zazzles** ([ADR-006](../architecture/decisions/ADR-006-scanners-semgrep-ce-and-zazzles.md)).
+- Section 5 of the proposal is the explicit list of scenarios. Step 0's port map adds file and function to each row; it does not add, drop or move a row without the owner.
+
+### Defaults taken from the proposal's section 11
+
+Each is the working decision until the owner says otherwise.
+
+| Question | Default |
+| --- | --- |
+| Q1 Name and module path | `VCX-go`; `github.com/zazzcode/VCX-go`, capitals and all |
+| Q2 HTTP on a service | No. The per-service collections are re-pointed at the gateway |
+| Q3 Who composes the graph | The gateway, from one schema ([ADR-004](../architecture/decisions/ADR-004-one-schema-in-the-gateway.md)) |
+| Q4 Ports | The first lab's: 3000, 3101–3103, every one an environment variable |
+| Q5 `PROTO` | Retired, `not-ported`; `SHARED-002` carries `formerly: "PROTO-002"` ([ADR-007](../architecture/decisions/ADR-007-proto-family-retired.md)) |
+| Q6 Pins | The candidates of the proposal's section 6, confirmed by `govulncheck` ([ADR-013](../architecture/decisions/ADR-013-vulnerable-pins-and-govulncheck-snapshot.md)) |
+| Q7 Newman | Kept, through `npx` |
+| Q8 Releases | One: all 101 together |
+| Q9 HTTP idioms | One: `net/http` ([ADR-014](../architecture/decisions/ADR-014-one-http-idiom.md)) |
+| Q10 Toolchain pin | None; the standard library's advisories in the snapshot as reached and fixed |
+| Q11 OWASP edition | Both, 2025 and 2021, beside the API list ([ADR-008](../architecture/decisions/ADR-008-owasp-dual-mapping.md)) |
+| Q12 Go-only operations | Listed in one schema file and one route list the parity check sets aside ([ADR-009](../architecture/decisions/ADR-009-go-only-operations-outside-parity.md)) |
+| Q13 GORM | Yes, for `SQL-002` and `SQL-004` and their counterparts ([ADR-010](../architecture/decisions/ADR-010-gorm-for-sql-002-and-004.md)) |
+| Q14 Go-native scenarios | All 14, in the first release |
+
+### Assumptions made in this plan
+
+| ID | Assumption | If wrong |
+| --- | --- | --- |
+| A1 | A service's binary, tests and `govulncheck` run against that service's own `go.mod`, not a workspace build list, so that a module can be at two versions in two services ([ADR-001](../architecture/decisions/ADR-001-go-modules-one-per-service.md)) | The pins collapse to the highest version in the workspace, and SC7 cannot hold |
+| A2 | `proto/` is one module holding every service's `.proto` files and the generated code; a builder owns `proto/<service>/` and the lead `proto/common/` | The gateway requires every service module to reach its client, and with it their pins |
+| A3 | The launcher can write the run's authority certificate, and a client certificate for a person's tool, to its temporary directory for the length of a run | A person cannot call a service with `grpcurl` or Postman, and `TLS-004` has only the harness's certificate to show |
+| A4 | Go 1.27.3 is the toolchain for the life of the lab | Re-pinned per step; the snapshot moves with it |
+
+## 6. The solution in one page
+
+| Process | Built with | Owns | Store | Listener |
+| --- | --- | --- | --- | --- |
+| `gateway` | `net/http`, gqlgen, grpc-go clients | The one GraphQL schema, REST under `/api/v1`, `/docs`, every HTTP response | none | `127.0.0.1:3000`, HTTP/1.1 cleartext |
+| `accounts` | grpc-go | Users, sign-in, sessions, profile, documents | MongoDB, ephemeral | `127.0.0.1:3101`, gRPC over mTLS |
+| `trading` | grpc-go | Markets, prices, wallets, orders, trades, reports | MySQL, ephemeral | `127.0.0.1:3102`, gRPC over mTLS |
+| `notifications` | grpc-go | Alerts, webhook deliveries, announcements | SQLite in process | `127.0.0.1:3103`, gRPC over mTLS |
+
+The design is in [../architecture/project.md](../architecture/project.md).
+
+## 7. Build order
+
+The six steps of the proposal's section 9. What each delivers and what "done" means is in [implementation-plan.md](implementation-plan.md).
+
+| Step | Who | Branch | Delivers |
+| --- | --- | --- | --- |
+| 0 Plan and port map | The lead | `phase-0-plan-and-port-map` | The plan, the architecture, the service specifications, the deliverable specifications, and the port map |
+| 1 Foundation | The lead | `phase-1-foundation` | The modules, `proto/` and its generated code, the launcher with the engines and the authority, four processes that start and stop, one query answered from all three services, schema parity, the ground-truth tools, the outbound record, CI |
+| 2 Services | Four builders in parallel | `phase-2a-accounts`, `phase-2b-trading`, `phase-2c-notifications`, `phase-2d-gateway` | Each service to its specification |
+| 3 Integration | The lead | `phase-3-integration` | Every scenario through the gateway; the collections; the VCX-nestjs gateway collection run unchanged |
+| 4 Pins | With Step 2 | none | The pins and the snapshot with its reachability column |
+| 5 Release | The lead | `phase-5-release-verify` | A verification from a clean clone, the documentation as the clone printed it, the tag |
+
+### Milestones
+
+| Milestone | Steps | Outcome |
+| --- | --- | --- |
+| M0 — Mapped | 0 | Every row has a file and a function |
+| M1 — Running skeleton | 1 | Four processes over mTLS, one query across three services, parity green, a clean stop, CI |
+| M2 — The services | 2, 4 | Every service complete, its pins installed and snapshotted |
+| M3 — Measurable | 3 | Every scenario through the gateway; the first lab's gateway collection green |
+| M4 — Released | 5 | Verified, documented, tagged |
+
+## 8. Branch and PR workflow
+
+1. **Branch.** `git checkout -b phase-<n>-<slug>` from the step's base.
+2. **Specification first.** The step's specification was drafted in Step 0. The implementor revises it against what is now true, commits that as the first commit, and opens the pull request as a draft.
+3. **Greenlight.** The owner approves the specification in the pull request. No implementation starts before that.
+4. **Implementation.** Further commits on the same branch; the specification updated in place, with an entry in its change log, whenever the contract changes.
+5. **Ready for review.** When the definition of done is met and its evidence is in the pull request, it is marked ready. The owner reviews and merges.
+6. **Durable documents.** The same pull request updates whatever the change made untrue.
+
+Rules: commit and push to the feature branch only; Conventional Commits with the service as scope; generated files never edited by hand; nothing red is pushed.
+
+## 9. Risks and mitigations
+
+The proposal's section 10 is the full list; these are the ones that shape a step.
+
+| ID | Risk | Mitigation |
+| --- | --- | --- |
+| R1 | Go is safe by default where TypeScript is not; a thin flaw is a claim the lab cannot keep | The proposal's section 5 names the Go sink per ID; every exploit test asserts what was gained |
+| R2 | A Go workspace computes one build list for all its modules, so a pin in one service is raised by its siblings | [ADR-001](../architecture/decisions/ADR-001-go-modules-one-per-service.md): builds, tests and `govulncheck` per module with `GOWORK=off`; a check that each service's selected versions are its pins |
+| R3 | A pin is raised by minimum version selection inside its own service (grpc-go needs a recent `golang.org/x/net`) | Step 4 confirms each pin with `go list -m` in its service before it is snapshotted; a pin that cannot hold moves service or is dropped, with the owner |
+| R4 | Generated code and an old grpc-go pin disagree | Step 1 picks the generator pair and records it; the pin that needs the newest generator is not taken |
+| R5 | A fatal error is not a panic: `SHARED-003` and `GRPC-008` end their process | The harness restarts a service; the scenario's test expects the stop |
+| R6 | The outbound check has no preload hook in Go | The shared dialer and resolver record every request; a service may bring no other dialer (a check) |
+| R7 | Four builders share a machine and fixed ports | Every port and the engines' cache are environment variables; a builder runs only its own service's integration tests |
+| R8 | Semgrep CE scores little on `svc`, `store`, `rpc` and `logic` rows, and a reader may take the gap for the lab's error | The span is in every expected-finding row; every data-flow family keeps an `fn` row |
+| R9 | Several scenarios run code or commands on the host (`OS-001`, `OS-002`, `DESER-002`, `DESER-003`) | Loopback only, fake data, the warning in `README.md` and `SECURITY.md` |
+| R10 | GitHub flags the pins and the committed key of `TLS-002` | The owner turns off Dependabot security updates before Step 2; the key is fake, generated once, and named as a scenario |
+| R11 | Two labs, one catalogue schema: a change to a carried scenario is a change in two repositories | `AGENTS.md` of each says so; the schema's new fields are added to VCX-nestjs in the same change |
+
+## 10. Decisions and open questions
+
+Decided by the owner on 2026-12-03: the star; TLS inside with the `TLS` family; the scanners. The section 11 defaults are in §5. What the proposal left open or ambiguous, with the default this plan follows, is in [notes/2026-12-03T00-00-00Z_proposal-ambiguities.md](notes/2026-12-03T00-00-00Z_proposal-ambiguities.md). The two the proposal itself names:
+
+| ID | Question | Default until confirmed |
+| --- | --- | --- |
+| O1 | The advisory number of the `expr-lang/expr` memory-exhaustion candidate | Confirmed with `govulncheck` in Step 4 before it is listed; until then the pin is not counted |
+| O2 | Whether CWE-209 sits under A02 or A10 of OWASP 2025 | **Settled** in Step 0: OWASP 2025 lists CWE-209 under A10; `GQL-004`, `INFO-002` and `GRPC-004` carry A10 ([port map §5](port-map/README.md#5-owasp-2025-checked)) |

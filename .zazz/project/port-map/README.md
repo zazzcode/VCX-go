@@ -1,0 +1,143 @@
+# Port map
+
+**Where each of the 101 scenarios will live in Go**: for every row of the four [service specifications](../services/README.md), the file and function that will hold its sink, and those that will hold each counterpart or hardened value. Written in Step 0, 2026-12-03, on `phase-0-plan-and-port-map`, by [000-plan-and-port-map](../../specifications/000-plan-and-port-map/README.md) (AC4 to AC6). No Go code exists yet: the map is the plan each Step 2 builder starts from.
+
+## Contents
+
+- [1. The four maps](#1-the-four-maps)
+- [2. How to read a row](#2-how-to-read-a-row)
+- [3. Counts](#3-counts)
+- [4. Spans of the data-flow families](#4-spans-of-the-data-flow-families)
+- [5. OWASP 2025, checked](#5-owasp-2025-checked)
+- [5a. Retired IDs](#5a-retired-ids)
+- [6. Change list](#6-change-list)
+- [7. For the owner](#7-for-the-owner)
+- [8. Checks run](#8-checks-run)
+
+## 1. The four maps
+
+| Map | Rows | Moved in 2025 | Vulnerable / safe | Safe per vulnerable |
+| --- | ---: | ---: | ---: | ---: |
+| [gateway.md](gateway.md) | 26 | 10 | 15 / 14 | 0.93 |
+| [accounts.md](accounts.md) | 31 | 5 | 24 / 43 | 1.79 |
+| [trading.md](trading.md) | 27 | 4 | 24 / 33 | 1.38 |
+| [notifications.md](notifications.md) | 17 | 2 | 11 / 27 | 2.45 |
+| **Lab** | **101** | **21** | **74 / 117** | **1.58** |
+
+## 2. How to read a row
+
+| Column | Meaning |
+| --- | --- |
+| **ID** | The scenario, as the service specification and the catalogue have it |
+| **Sink** | `file` · `function`: the file from the repository root, and the function whose line carries the marker (`// SQL-001 / CWE-89: …`). A method is written `(*Type).Method`. Where the source is in another function (the handler that receives the payload), it follows as "called by" |
+| **Counterparts** | The protected operation's handler, or the hardened value's file and function. `→` names the function in another file that does the protecting |
+| **Span** | The specification's span; ✓ means the placement keeps it: an `fn` row's source and sink are in one function, an `svc` row's sink is in another file of the same process, a `store` row's value is written by one request and read by another, an `rpc` row's sink sits on the far side of a gRPC call from what makes it exploitable |
+| **2025** | The category after Step 0's check ([§5](#5-owasp-2025-checked)): ✓ OWASP 2025 lists the CWE in it; **→ Ann** OWASP 2025 lists the CWE in another category, which replaces it; `kept` OWASP 2025 lists the CWE nowhere, and the proposal's value stays |
+| **Note** | Anything the builder needs that the specification does not say |
+
+**What binds the builder.** The package, the function, and therefore the span, are the plan's. A file's name inside its package and a helper's name may be refined in the builder's branch, as each deliverable specification allows; a change that moves a sink to another function, file or package updates the row here in the same commit, and one that changes the span stops for the owner. Names stay neutral (`AGENTS.md`, invariant 10): no function here names its flaw.
+
+Every handler of a service is a method of its `*api.Server`, named as its RPC (`(*Server).OrderLookup` serves `OrderLookup`). Each map's §1 lists the service's packages.
+
+## 3. Counts
+
+**The rule** is the one in the [services README](../services/README.md#how-operations-are-counted): a client-facing operation counts once, in the service whose code holds its sink if it is vulnerable, and in the service whose RPC does its work if it is safe; an RPC the gateway does not expose counts where it is served; a setting, interceptor or helper is not an operation. The map gives every operation one handler function, so the counts are read from the specifications' operation tables (§3 of the gateway's, §4 and §5 of each service's) by a script, row by row.
+
+| | Vulnerable operations | Settings, interceptors, helpers | Safe operations | Safe per vulnerable |
+| --- | ---: | ---: | ---: | ---: |
+| gateway | 15 | 8 | 14 | 0.93 |
+| accounts | 24 | 4 | 43 | 1.79 |
+| trading | 24 | 1 | 33 | 1.38 |
+| notifications | 11 | 5 | 27 | 2.45 |
+| **Lab** | **74** | **18** | **117** | **1.58** |
+
+One change from the provisional counts: **`accounts` gains a safe operation**, `POST /api/v1/auth/introspect`. VCX-nestjs's gateway serves it, `AUTH-002` names it as its counterpart, and the specification's §4 had left it out; the AC3 script found it.
+
+Every vulnerable operation has at least one counterpart: each row's Counterparts cell names one. The lab keeps ADR-012's one and a half; the gateway and `trading` do not on their own (A15, [§7](#7-for-the-owner)).
+
+## 4. Spans of the data-flow families
+
+FR-8.8 and ADR-006: every data-flow family of three or more keeps an `fn` row and an `svc`, `store` or `rpc` row. All seven do, after placement:
+
+| Family | `fn` | `svc`, `store` or `rpc` |
+| --- | --- | --- |
+| SQL (7) | SQL-001, 002, 004, 006 | SQL-003, 005, 007 (svc) |
+| MONGO (6) | MONGO-001, 002, 004, 005, 006 | MONGO-003 (svc) |
+| XSS (4) | XSS-003 | XSS-001, 002, 004 (store, rpc) |
+| FS (5) | FS-001, 002, 005 | FS-004 (svc) |
+| SSRF (4) | SSRF-002, 003 | SSRF-001, 004 (svc) |
+| DESER (3) | DESER-003 | DESER-001 (svc), DESER-002 (store) |
+| RES (5) | RES-001, 004, 005 | RES-002 (svc) |
+
+## 5. OWASP 2025, checked
+
+**Source.** The "List of Mapped CWEs" of each OWASP Top 10:2025 category page, read on 2026-12-03 from `top10.owasp.org/2025/` (`owasp.org/Top10/2025/` redirects there). No CWE is listed by two categories.
+
+**Rule.** A row whose CWE OWASP 2025 lists takes the category that lists it. A row whose CWE it lists nowhere keeps the proposal's value, which is the category of its technique. The 2021 and API columns are not touched.
+
+**Result.** Of the 101 rows, **53 are confirmed**, **21 move**, and **27 keep** the proposal's value (their CWE is unlisted: 943 for the five `MONGO` rows, 770 or 400 for `RES-001` to `RES-004`, `GQL-002`, `GRPC-005` and `GRPC-007`, and 190, 204, 208, 348, 367, 409, 471, 488, 670, 682, 840, 1236, 1333 and 1336 once or twice each).
+
+**CWE-209 first (B1).** `GQL-004`, `INFO-002` and `GRPC-004` move from A02 to **A10**, Mishandling of Exceptional Conditions, which lists CWE-209; CWE-215 (`CONFIG-004`) goes with them.
+
+**Where the change is written.** The catalogue's 2025 column holds the new values. Each service specification keeps its scenario table as the proposal wrote it (AC2 and invariant 2 of [000](../../specifications/000-plan-and-port-map/01-reading-and-scope.md#invariant-2--rows-are-the-owners)) and records the moves in a note under it. Step 1 writes `owasp.top10_2025` from the catalogue.
+
+## 5a. Retired IDs
+
+The three `PROTO` IDs have no sink to place. Their reasons are the [catalogue's §4](../scenario-catalog.md#4-retired); what became of each operation:
+
+| ID | Reason, in short | Its operation now |
+| --- | --- | --- |
+| PROTO-001 | Go has no prototype chain; walking a path into a map is mass assignment, shown by `ACCESS-004`, `ACCESS-010`, `MONGO-006` | `setPreferenceByPath`, safe: `accounts/internal/api/preferences.go` · `(*Server).SetPreferenceByPath` |
+| PROTO-002 | As `PROTO-001` | `updateNotificationSettings`, carrying `SHARED-002` (`formerly: "PROTO-002"`): `accounts/internal/api/preferences.go` · `(*Server).UpdateNotificationSettings` |
+| PROTO-003 | As `PROTO-001` | `setChannelByPath`, safe: `notifications/internal/api/settings.go` · `(*Server).SetChannelByPath` |
+
+## 6. Change list
+
+| ID | Service | CWE | Proposal | 2025, checked | Lists it |
+| --- | --- | ---: | --- | --- | --- |
+| GQL-001 | gateway | 200 | A02 | **A01** | Broken Access Control |
+| GQL-004 | gateway | 209 | A02 | **A10** | Mishandling of Exceptional Conditions |
+| CONFIG-002 | gateway | 693 | A02 | **A06** | Insecure Design |
+| CONFIG-003 | gateway | 200 | A02 | **A01** | Broken Access Control |
+| CONFIG-004 | gateway | 215 | A02 | **A10** | Mishandling of Exceptional Conditions |
+| COOKIE-002 | gateway | 1275 | A02 | **A01** | Broken Access Control |
+| COOKIE-003 | gateway | 352 | A02 | **A01** | Broken Access Control |
+| INFO-002 | gateway | 209 | A02 | **A10** | Mishandling of Exceptional Conditions |
+| GRPC-003 | gateway | 807 | A01 | **A06** | Insecure Design |
+| TLS-001 | gateway | 295 | A04 | **A07** | Authentication Failures |
+| CRYPTO-003 | accounts | 798 | A04 | **A07** | Authentication Failures |
+| GQL-007 | accounts | 306 | A02 | **A07** | Authentication Failures |
+| MONGO-006 | accounts | 915 | A05 | **A08** | Software or Data Integrity Failures |
+| ACCESS-004 | accounts | 915 | A01 | **A08** | Software or Data Integrity Failures |
+| ACCESS-005 | accounts | 807 | A01 | **A06** | Insecure Design |
+| ACCESS-010 | trading | 915 | A01 | **A08** | Software or Data Integrity Failures |
+| LOGIC-001 | trading | 20 | A06 | **A05** | Injection |
+| GRPC-004 | trading | 209 | A02 | **A10** | Mishandling of Exceptional Conditions |
+| GRPC-006 | trading | 20 | A06 | **A05** | Injection |
+| SHARED-003 | notifications | 362 | A10 | **A06** | Insecure Design |
+| GRPC-001 | notifications | 200 | A02 | **A01** | Broken Access Control |
+
+Other changes this map made:
+
+- **`accounts` §4** gains `POST /api/v1/auth/introspect` → `Introspect` ([§3](#3-counts)).
+- **The Counts lines** of the four specifications and the catalogue's totals are no longer provisional.
+- **The ambiguities note**: B1, B2 and B4 settled; A15's numbers updated.
+
+## 7. For the owner
+
+Nothing was placed by moving a row to another service, and no row was added or dropped. Three things are the owner's to confirm or overrule:
+
+1. **The 21 moves.** The rule is mechanical, as the proposal asked ("Step 0 checks each row against the CWE lists OWASP publishes"). The moves a reader may question: `LOGIC-001` and `GRPC-006` into Injection (CWE-20), `SHARED-003` out of A10 into Insecure Design (CWE-362), and the three CWE-915 mass-assignment rows into Software or Data Integrity Failures. Each map's §4 says why.
+2. **`ERR-002`** keeps `A01`; its CWE-670 is unlisted, so the check does not settle A01 against A10 (A5).
+3. **The ratio per service** (A15): the gateway 0.93 and `trading` 1.38, with the lab at 1.58.
+
+## 8. Checks run
+
+On 2026-12-03, by scripts in the session's scratch directory (not committed: Step 0 adds no tool):
+
+- **AC2:** each service specification's scenario table matches the proposal's lines character for character: 26, 31, 27, 17.
+- **AC3:** every route of VCX-nestjs's gateway controllers (79) and every query, mutation and `User` field of its three built schemas (97) appears in exactly one specification, except the four marked G, which appear in their service and in the gateway by design.
+- **AC4:** 101 rows in the four maps, each with a sink and at least one counterpart.
+- **AC5:** the 2025 value of each catalogue row equals the rule's result.
+- **AC6:** the counts above, from the specifications' tables.
+- **AC8:** every relative link and anchor resolves; no document is 400 lines or more.
