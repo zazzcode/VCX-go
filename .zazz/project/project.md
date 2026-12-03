@@ -96,7 +96,7 @@ See [requirements.md](requirements.md) for the full list.
 | CWE | A weakness type (CWE-89 is SQL injection) |
 | GO-YYYY-NNNN | An entry of the Go vulnerability database at `vuln.go.dev` |
 | source, sink, flow | Where attacker-controlled data enters, the dangerous operation it must not reach, and the path between |
-| span | What a scanner has to follow to find a scenario: `fn`, `svc`, `store`, `rpc`, `set`, `logic`, `direct` ([scenario-catalog.md](scenario-catalog.md#spans)) |
+| span | What a scanner has to follow to find a scenario: `fn`, `svc`, `store`, `rpc`, `set`, `logic`, `direct` ([scenario-catalog.md](scenario-catalog.md#2-how-to-read-this-page)) |
 | scenario | One deliberate weakness: an ID, a vulnerable operation, its counterparts, documentation and tests |
 | operation | A client-facing GraphQL field or REST route, as the gateway serves it; or an RPC the gateway does not expose; or a setting |
 | RPC | A gRPC method of a service, defined in `proto/<service>/v1/` |

@@ -13,7 +13,7 @@ The `trading` service of VCX-go as its service specification defines it: its gRP
 
 ## 1. Required reading
 
-The [service specification](../project/services/trading.md), all of it — the contract; its rows in the [port map](../project/port-map/README.md) (file and function of every sink and counterpart); [implementation plan §4](../project/implementation-plan.md#4-step-2--the-services-in-parallel); [data architecture](../architecture/data-architecture.md) §4–9; [service communication](../architecture/service-communication.md) §3–7; [ADR-010](../architecture/decisions/ADR-010-gorm-for-sql-002-and-004.md); [security model](../architecture/security-model.md) §4–6; [testing strategy](../architecture/testing-strategy.md) §2; [ADR-012](../architecture/decisions/ADR-012-counterpart-and-one-and-a-half-safe-per-vulnerable.md). Step 1's pattern (`ListMarkets`) is the shape to copy.
+The [service specification](../project/services/trading.md), all of it — the contract; its rows in the port map (`.zazz/project/port-map/`, written at the end of Step 0) (file and function of every sink and counterpart); [implementation plan §4](../project/implementation-plan.md#4-step-2--the-services-in-parallel); [data architecture](../architecture/data-architecture.md) §4–9; [service communication](../architecture/service-communication.md) §3–7; [ADR-010](../architecture/decisions/ADR-010-gorm-for-sql-002-and-004.md); [security model](../architecture/security-model.md) §4–6; [testing strategy](../architecture/testing-strategy.md) §2; [ADR-012](../architecture/decisions/ADR-012-counterpart-and-one-and-a-half-safe-per-vulnerable.md). Step 1's pattern (`ListMarkets`) is the shape to copy.
 
 ## 2. Invariants
 
