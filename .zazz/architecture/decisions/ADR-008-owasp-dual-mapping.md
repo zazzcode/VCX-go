@@ -1,0 +1,52 @@
+# ADR-008 — OWASP Top 10:2025 and 2021, beside the API Security Top 10; the catalogue's five new fields
+
+**Status:** Accepted as the default of Q11, 2026-12-03. Each row's 2025 value is checked in Step 0's port map
+**Date:** 2026-12-03
+
+## Context
+
+VCX-nestjs maps every scenario to the OWASP Top 10:2021 and the OWASP API Security Top 10:2023. The Top 10:2025 is current, and has the two categories this lab is strongest in: A03 Software Supply Chain Failures and A10 Mishandling of Exceptional Conditions. A10 has no 2021 counterpart.
+
+## Decision
+
+The catalogue keeps **both editions** and the API list: `owasp.top10_2025`, `owasp.top10` (2021) and `owasp.api`. Tables write them as `2025 / 2021 · API`.
+
+A carried row's 2025 value follows its 2021 category:
+
+| 2021 | 2025 |
+| --- | --- |
+| A01 Broken Access Control | A01 |
+| A02 Cryptographic Failures | A04 |
+| A03 Injection | A05 |
+| A04 Insecure Design | A06 |
+| A05 Security Misconfiguration | A02 |
+| A06 Vulnerable and Outdated Components | A03 |
+| A07, A08, A09 | unchanged |
+| A10 Server-Side Request Forgery | A01 |
+
+A Go row better described by A10:2025 says so (`ERR-001`, `SHARED-003`, `GRPC-008`). Step 0 checks each row against the CWE lists OWASP publishes for 2025; CWE-209 (A02 or A10) is the first to check. A change moves the row in the catalogue and in its service specification.
+
+### The catalogue schema's five new fields
+
+Added to VCX-nestjs's schema in a companion change, so one schema serves both labs:
+
+| Field | Holds |
+| --- | --- |
+| `owasp.top10_2025` | The 2025 category, beside the 2021 one |
+| `span` | An array from the key of [ADR-006](ADR-006-scanners-semgrep-ce-and-zazzles.md): `["store", "rpc"]` |
+| `labs` | The labs a scenario is built in: `["nestjs", "go"]`, `["go"]` |
+| `formerly` | The ID an operation carried in the other lab: `"PROTO-002"` |
+| `status: "not-ported"` with `reason` | An ID the other lab has and this one does not build |
+
+## Options considered
+
+| Option | Why not |
+| --- | --- |
+| 2021 alone, as the first lab | Hides A03 and A10:2025, which the Go and `GRPC` rows are for |
+| 2025 alone | The two labs would no longer be comparable row by row |
+
+## Consequences
+
+- `coverage:check` asks for every category of all three lists.
+- VCX-nestjs's 77 entries gain `top10_2025` in the same companion change (ambiguities A7).
+- A10:2021 (SSRF) rows read A01 in 2025; the `SSRF` family stays a family.
