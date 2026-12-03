@@ -40,8 +40,8 @@ Numbered so that specifications can cite them and tests can name them. The last 
 | FR-4.1 | A signed-in user places a market order, which fills immediately at the reference price | 2 |
 | FR-4.2 | A signed-in user places a limit order. Its funds are taken at once. It is filled by a tick that crosses its price. Cancelling it refunds the funds | 2 |
 | FR-4.3 | A user cancels an own open order | 2 |
-| FR-4.4 | Any caller reads the order book and the recent trades of a market | 2 |
-| FR-4.5 | A user reads own orders and trades, through `User.orders` and `User.trades` in the graph | 2 |
+| FR-4.4 | Any caller reads the markets and the recent trades of a market | 2 |
+| FR-4.5 | A user reads own orders and trades, through `orders`, `trades` and `User.orders` in the graph | 2 |
 | FR-4.6 | Placing an order is one transaction in one service. It needs no other service | 2 |
 
 ### Notifications — `notifications`
