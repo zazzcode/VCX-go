@@ -194,7 +194,7 @@ The proposal's §5.4, unchanged.
 
 **Counts (provisional, Step 0's port map recounts).** 31 scenarios on 24 vulnerable operations (14 GraphQL, 9 REST, the `Me` RPC) and 4 settings (`GQL-007`, `GRPC-005`, `TLS-003`, `TLS-005`). 42 safe operations (22 GraphQL, 20 REST). 1.75 safe for every vulnerable one. Three routes whose sink is the gateway's are counted there (marked G); `whoAmI`, `checkAccount`, `auth/token` and `documents/legacy` have a sink in each and count here.
 
-**Pins.** `github.com/golang-jwt/jwt/v4` (the legacy guard: `AUTH-002`'s `ParseUnverified`, GO-2024-3250), `github.com/golang-jwt/jwt/v5` at a version before 5.2.2 (GO-2025-3553; current in the other three), `go.mongodb.org/mongo-driver/v2` before 2.4.2 (GO-2026-5327, never reached: the lab authenticates no Kerberos). Confirmed in Step 4 ([004](../../specifications/004-dependency-pins.md)). `github.com/dlclark/regexp2` for `RE-001`, at a current version.
+**Pins.** `github.com/golang-jwt/jwt/v4` (the legacy guard: `AUTH-002`'s `ParseUnverified`, GO-2024-3250), `github.com/golang-jwt/jwt/v5` at a version before 5.2.2 (GO-2025-3553; current in the other three), `go.mongodb.org/mongo-driver/v2` before 2.4.2 (GO-2026-5327, never reached: the lab authenticates no Kerberos). Confirmed in Step 4 ([004](../../specifications/004-dependency-pins/README.md)). `github.com/dlclark/regexp2` for `RE-001`, at a current version.
 
 ## 9. Tests
 

@@ -2,24 +2,113 @@
 
 *Sections 1 to 3 of the specification's [index](README.md).*
 
-## 1. Required reading
+## 1. Required Reading For The Implementor
 
-[Implementation plan §5](../../project/implementation-plan.md#5-step-3--integration); [requirements](../../project/requirements.md) FR-8, FR-9.3, FR-9.4, FR-9.7; [testing strategy](../../architecture/testing-strategy.md), all; [API design §6](../../architecture/api-design.md#6-schema-and-route-parity); the [catalogue](../../project/scenario-catalog.md); the four service specifications §7 and the four Step 2 specifications' change logs, for what was built differently from the plan. VCX-nestjs: its `003-integration` specification and change log, its `postman/` (the gateway collection is copied from there), its `tests/expected-scanner-findings.json`.
+Read these before opening an editor. Required reading is section-pinned context, not a license to load the whole repo.
+
+### 1.a This Specification
+
+Read this specification end to end first.
+
+### 1.b Feature / Milestone Context
+
+- [`implementation-plan.md`](../../project/implementation-plan.md) §5.
+- [`requirements.md`](../../project/requirements.md) — FR-8, FR-9.3, FR-9.4, FR-9.7.
+- [`testing-strategy.md`](../../architecture/testing-strategy.md) — all.
+- [`api-design.md`](../../architecture/api-design.md) §6.
+- [`scenario-catalog.md`](../../project/scenario-catalog.md) — all.
+- The four [service specifications](../../project/services/README.md) §7.
+
+### 1.c Prior Specifications In This Delivery Effort
+
+- [`001-foundation`](../../specifications/001-foundation/README.md) §13; [`002a`](../../specifications/002a-accounts/README.md), [`002b`](../../specifications/002b-trading/README.md), [`002c`](../../specifications/002c-notifications/README.md), [`002d`](../../specifications/002d-gateway/README.md) — §6.1 (the payloads) and §13 (what each built differently).
+
+### 1.d Standards
+
+None adopted: this repository has no `.zazz/standards/` and no `index.yaml`. The conventions that stand in for standards apply to this specification's scope:
+
+| Source | What it governs here |
+| --- | --- |
+| [`AGENTS.md`](../../../AGENTS.md) "Invariants" and "Go in this repository" | The fourteen invariants; modules, `GOWORK=off`, tools, lint, size |
+| [`repository-layout.md`](../../architecture/repository-layout.md) §4 | Go conventions: formatting, packages, `context.Context`, neutral names, the sink marker, commits |
+| [`security-model.md`](../../architecture/security-model.md) §3–§6 | Safety rails, the functional baseline, how a flaw is added, the HTTP-sink rule |
+
+**Verification step before writing code:** read the three against the file list in §3. If a convention there conflicts with this specification, stop and surface it to the Deliverable Owner.
+
+### 1.e Existing Code References
+
+- `tests/e2e/` from Step 1 — the stop check and the launcher's use from a test.
+- Each service's `test/scenarios/` — the payloads and assertions to repeat through the gateway.
+- VCX-nestjs: its `003-integration` specification and change log, its `postman/`, its `tests/expected-scanner-findings.json`.
+
+### 1.f Project Orientation
+
+- [`AGENTS.md`](../../../AGENTS.md) — branch scope discipline, shared-file coordination, the invariants, Go in this repository, repository commands, local artifacts.
+- [`.zazz/project/implementation-plan.md`](../../project/implementation-plan.md) — §5 (Step 3).
+
+---
 
 ## 2. Invariants
 
-Those of [AGENTS.md](../../../AGENTS.md). For this step in particular: **no scenario is changed** — a row that cannot be attacked through the gateway as its service built it is reported, not reworked; **the VCX-nestjs collection is copied byte for byte** and never edited to pass; the end-to-end suite keeps the stop check on every file.
+These are load-bearing and must hold verbatim. Restate them in the PR body.
+
+### INVARIANT 1 — No scenario is changed
+
+A row that cannot be attacked through the gateway as its service built it is reported to the owner, not reworked.
+
+### INVARIANT 2 — The VCX-nestjs collection is copied byte for byte
+
+It is never edited to pass; its SHA-256 and source commit are recorded beside it.
+
+### INVARIANT 3 — A flaw is never fixed
+
+Never "fix" a vulnerable operation. A test that proves a flaw stopped being exploitable is a regression: restore the flaw, do not weaken the test.
+
+### INVARIANT 4 — Safety rails stay
+
+Every listener binds `127.0.0.1`; fake data only; harmless markers (`42`, `zazzles-lab-marker`); no real credentials or files; no telemetry; every outbound request goes through `internal/labnet`, and its record holds only loopback at stop.
+
+### INVARIANT 5 — Generated ground truth and generated code are written by command
+
+Never hand-edit `tests/expected-*.json`, the protos' generated code or gqlgen's; regenerate in the same commit as the change that justifies it.
+
+### INVARIANT 6 — Never document a command that has not been run
+
+A command enters `AGENTS.md`, `docs/` or a documentation module only after it has been run, with its output read.
+
+---
 
 ## 3. Scope
 
-| Area | Paths |
-| --- | --- |
-| End to end | `tests/e2e/`: one file per family, the cross-service rows, the graph, transport, lab |
-| Collections | `postman/<service>/` scenario requests; `postman/vcx-nestjs/gateway.postman_collection.json`, copied; the Newman runner's entry for it |
-| Ground truth | `catalog/catalog.json` merged from the four ephemeral files; `tests/expected-*.json` regenerated by command |
-| Documentation | `docs/vulnerabilities/index.md`; the curl reproductions of Step 2's modules, run and marked verified |
-| Launcher | `TLS-003`'s probe: the launcher's health check of `accounts` moved to its cleartext listener (B5) |
-| Snapshots | `gql/vcx-nestjs.*.json` refreshed from VCX-nestjs `main`, if it moved since Step 1 |
-| Durable documents | the implementation plan, the catalogue page, the service specifications' counts — for whatever the build made untrue |
+### Approved Review Shape
 
-Out of scope: a service's code, except a fix the owner approves to a counterpart that is not inert; a pin (Step 4); the release verification (Step 5).
+This specification is approved for one PR. Implementation must follow this review shape. If implementation surfaces a need to split, stack, combine, or treat the work as a large exception differently than described here, stop for Deliverable Owner sign-off, update the affected specification sections in place, and record the change in §13 before continuing.
+
+**Rationale.** The evidence is one started lab; splitting it would review the same lab several times.
+
+**Review units owned by this specification.**
+
+- The Step 3 PR — evidence: the end-to-end summary, both Newman summaries, the ground-truth commands.
+
+### Strict Scope Constraint
+
+Every file modification lives under `tests/`, `postman/`, `catalog/`, `docs/vulnerabilities/`, `internal/launcher/` (the probe of D-6 only), `gql/vcx-nestjs.*.json`, and the durable documents named below. If implementation surfaces a need to modify outside this scope, stop and surface to the Deliverable Owner.
+
+### In Scope
+
+| Path | New / Modified | Reason |
+| --- | --- | --- |
+| `tests/e2e/` | New / Modified | One file per family; the cross-service files; graph, transport, lab, determinism |
+| `postman/<service>/` | Modified | One scenario request per row, with a test script |
+| `postman/vcx-nestjs/gateway.postman_collection.json` | New | Copied byte for byte |
+| `catalog/catalog.json`, `tests/expected-*.json` | Modified | Merged fragments; regenerated by command |
+| `docs/vulnerabilities/index.md` | New | Every scenario indexed |
+| `internal/launcher/` | Modified | `TLS-003`'s probe (B5) |
+| `gql/vcx-nestjs.*.json` | Modified | Refreshed if VCX-nestjs moved |
+| `.zazz/project/implementation-plan.md`, `scenario-catalog.md`, `services/*.md` §8 | Modified | What the build made untrue |
+
+### Out Of Scope
+
+- A service's code, except a fix to a counterpart that is not inert, with the owner's word.
+- A pin (Step 4).
+- The release verification (Step 5).

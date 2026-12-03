@@ -20,12 +20,12 @@ The build order, from an empty repository to a released lab. The design is in th
 
 | Step | Who | Branch | Deliverable | Needs | Specification |
 | --- | --- | --- | --- | --- | --- |
-| 0 | The lead | `phase-0-plan-and-port-map` | The plan, the architecture, the service specifications, the deliverable specifications, the port map | The proposal | [000](../specifications/000-plan-and-port-map.md) |
+| 0 | The lead | `phase-0-plan-and-port-map` | The plan, the architecture, the service specifications, the deliverable specifications, the port map | The proposal | [000](../specifications/000-plan-and-port-map/README.md) |
 | 1 Foundation | The lead | `phase-1-foundation` | Modules, `proto/` and generated code, the launcher with the engines and the authority, four processes that start and stop, one query across three services, schema and route parity, the ground-truth tools, the outbound record, CI | Step 0, merged | [001](../specifications/001-foundation/README.md) |
-| 2 Services | Four builders, in parallel | `phase-2a-accounts`, `phase-2b-trading`, `phase-2c-notifications`, `phase-2d-gateway` | Each service to its specification. A builder owns `proto/<service>/`; `proto/common/` is the lead's | Step 1, merged | [002a](../specifications/002a-accounts.md), [002b](../specifications/002b-trading.md), [002c](../specifications/002c-notifications.md), [002d](../specifications/002d-gateway.md) |
+| 2 Services | Four builders, in parallel | `phase-2a-accounts`, `phase-2b-trading`, `phase-2c-notifications`, `phase-2d-gateway` | Each service to its specification. A builder owns `proto/<service>/`; `proto/common/` is the lead's | Step 1, merged | [002a](../specifications/002a-accounts/README.md), [002b](../specifications/002b-trading/README.md), [002c](../specifications/002c-notifications/README.md), [002d](../specifications/002d-gateway/README.md) |
 | 3 Integration | The lead | `phase-3-integration` | Every scenario through the gateway; the collections; the VCX-nestjs gateway collection run unchanged | Step 2, merged | [003](../specifications/003-integration/README.md) |
-| 4 Pins | With Step 2 | none | The pins and the `govulncheck` snapshot with its reachability column | Steps 1, 2 | [004](../specifications/004-dependency-pins.md) |
-| 5 Release | The lead | `phase-5-release-verify` | A verification from a clean clone, the documentation as the clone printed it, the tag | Steps 3, 4 | [005](../specifications/005-release.md) |
+| 4 Pins | With Step 2 | none | The pins and the `govulncheck` snapshot with its reachability column | Steps 1, 2 | [004](../specifications/004-dependency-pins/README.md) |
+| 5 Release | The lead | `phase-5-release-verify` | A verification from a clean clone, the documentation as the clone printed it, the tag | Steps 3, 4 | [005](../specifications/005-release/README.md) |
 
 Step 2 is parallel because no service calls another and each builder writes only inside what it owns. **Before Step 2 starts**, the owner turns off Dependabot security updates for the repository.
 
@@ -40,7 +40,7 @@ This change, and one more on the same branch.
 | `scenario-catalog.md`: 101 scenarios and 3 retired | Written |
 | A draft deliverable specification for Steps 0 to 5 | Written |
 | `AGENTS.md`, `.agents/skills/`, `.zcode/agents/` adapted to Go | Written |
-| **The port map** (`.zazz/project/port-map/`): each of the 101 rows with its file and its function; each retired ID with its reason; the safe operations counted again; each row's OWASP 2025 value checked against OWASP's published CWE lists, CWE-209 first | To do, per [000](../specifications/000-plan-and-port-map.md) |
+| **The port map** (`.zazz/project/port-map/`): each of the 101 rows with its file and its function; each retired ID with its reason; the safe operations counted again; each row's OWASP 2025 value checked against OWASP's published CWE lists, CWE-209 first | To do, per [000](../specifications/000-plan-and-port-map/README.md) |
 
 The port map does not add, drop or move a row without the owner.
 
@@ -108,7 +108,7 @@ The lead owns everything shared: `internal/`, `proto/common/`, `proto/buf*.yaml`
 
 ## 6. Step 4 — the dependency pins
 
-No branch of its own. Each pin is installed by the Step 2 builder of the service where it sits, by command, and `audit:update` is run with it. The lead's Step 1 tool writes the snapshot: one row per module and advisory, its fixed version, and whether the vulnerable symbol is **called**, **imported and not called**, or **required and not imported**. At least one row of each. The candidates and where each sits are in [004](../specifications/004-dependency-pins.md).
+No branch of its own. Each pin is installed by the Step 2 builder of the service where it sits, by command, and `audit:update` is run with it. The lead's Step 1 tool writes the snapshot: one row per module and advisory, its fixed version, and whether the vulnerable symbol is **called**, **imported and not called**, or **required and not imported**. At least one row of each. The candidates and where each sits are in [004](../specifications/004-dependency-pins/README.md).
 
 ## 7. Step 5 — release
 

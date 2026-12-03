@@ -50,7 +50,7 @@ Violating any of these is a bad change, however green the tests. The first ten a
 
 ## Repository commands
 
-**None yet.** Step 1 writes this section, each command after it has been run, with the date ([001-foundation, part 2](.zazz/specifications/001-foundation/02-decisions-and-rules.md#the-planned-commands) holds the names it plans). Until then, nothing here is a command anyone has run.
+**None yet.** Step 1 writes this section, each command after it has been run, with the date ([001-foundation, part 2](.zazz/specifications/001-foundation/02-decisions-and-rules.md#d-13--the-planned-commands) holds the names it plans). Until then, nothing here is a command anyone has run.
 
 ## Local artifacts and skills
 

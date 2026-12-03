@@ -148,7 +148,7 @@ The proposal's §5.6, unchanged.
 
 **Counts (provisional, Step 0's port map recounts).** 17 scenarios on 11 vulnerable operations (5 GraphQL, 2 Go-only GraphQL, 3 REST, 1 Go-only REST) and 5 settings or interceptors (`GRPC-001`, `GRPC-008`, `CRYPTO-004`, `TLS-002`, and `SHARED-003`, which shares `testWebhook` with `SSRF-001`). 27 safe operations: 16 GraphQL (with the three `User` fields), 1 Go-only GraphQL, 9 REST, 1 Go-only REST. 2.45 safe for every vulnerable one.
 
-**Pins.** `github.com/expr-lang/expr` at a version with a memory-exhaustion advisory, number to confirm with `govulncheck` (open item O1); `golang.org/x/net` below 0.33.0 for `html` if Step 4 places it here, where `fetchAlertFeed` reads an HTML feed (GO-2024-3333). Confirmed in Step 4 ([004](../../specifications/004-dependency-pins.md)).
+**Pins.** `github.com/expr-lang/expr` at a version with a memory-exhaustion advisory, number to confirm with `govulncheck` (open item O1); `golang.org/x/net` below 0.33.0 for `html` if Step 4 places it here, where `fetchAlertFeed` reads an HTML feed (GO-2024-3333). Confirmed in Step 4 ([004](../../specifications/004-dependency-pins/README.md)).
 
 ## 9. Tests
 

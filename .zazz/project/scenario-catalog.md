@@ -287,7 +287,7 @@ Not in the catalogue; the lab's write-up says why, so the absence is not taken f
 
 ## 6. Dependency pins
 
-Candidates of the proposal's §6, for the dependency scanner alone: no scenario depends on a pin. Each is confirmed with `govulncheck` on the chosen version in Step 4 ([004](../specifications/004-dependency-pins.md)), and confirmed as *selected* with `GOWORK=off go list -m` in its service (B7). The snapshot `tests/expected-audit.json` ([ADR-013](../architecture/decisions/ADR-013-vulnerable-pins-and-govulncheck-snapshot.md)) lists every advisory of each version, and says for each whether the vulnerable symbol is **called**, the package **imported, symbol not called**, or the module **required, not imported**.
+Candidates of the proposal's §6, for the dependency scanner alone: no scenario depends on a pin. Each is confirmed with `govulncheck` on the chosen version in Step 4 ([004](../specifications/004-dependency-pins/README.md)), and confirmed as *selected* with `GOWORK=off go list -m` in its service (B7). The snapshot `tests/expected-audit.json` ([ADR-013](../architecture/decisions/ADR-013-vulnerable-pins-and-govulncheck-snapshot.md)) lists every advisory of each version, and says for each whether the vulnerable symbol is **called**, the package **imported, symbol not called**, or the module **required, not imported**.
 
 | Module | Advisory | Fixed in | Service | Patched sibling |
 | --- | --- | --- | --- | --- |

@@ -2,8 +2,12 @@
 
 *Section 13 of the specification's [index](README.md).*
 
-## 13. Implementation and Review Change Log
+## 13. Implementation And Review Change Log
 
-Each entry: what changed against the specification, why, what was observed, and the section updated in place.
+Accepted steering, QA/UAT findings, PR review feedback, or implementation-discovered bugs that change the contract must update the affected sections above in place. This section records the audit trail; the current contract lives in the body of the specification.
 
-**Drafted in Step 0, 2026-12-03.** No implementation yet. The revision that opens `phase-1-foundation` records here what it changed from this draft.
+No changes recorded. Drafted on `phase-0-plan-and-port-map`, 2026-12-03; the revision that opens this deliverable's own branch records its changes here.
+
+---
+
+*End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

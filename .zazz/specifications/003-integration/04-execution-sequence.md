@@ -2,20 +2,47 @@
 
 *Section 8 of the specification's [index](README.md).*
 
-## 8. Execution Sequence
+## 8. TDD Entry Point + Prescriptive Execution Sequence
 
-Commit and push at every green step.
+The execution sequence is derived from §6 Acceptance Criteria and §7 Test Strategy. Do not change the implementation contract by changing only this section; revise ACs/decisions first when the contract changes.
 
-| # | Step | Done when |
-| --- | --- | --- |
-| 1 | This specification revised against the merged services; the draft PR | The owner's greenlight |
-| 2 | The four ephemeral catalogues merged into `catalog/catalog.json`; `go tool scenario update`; `scenario check` | AC8, except `e2e` |
-| 3 | `TLS-003`'s probe in the launcher (B5) | AC3, its part |
-| 4 | The cross-service files of decision 2 | AC2 |
-| 5 | One end-to-end file per family, family by family, filling `e2e` in the catalogue | AC1 |
-| 6 | Graph, transport, lab, determinism | AC3, AC4, AC5 |
-| 7 | Postman scenario requests, service by service | AC6 |
-| 8 | VCX-nestjs's gateway collection copied, recorded, run; every failure resolved or reported | AC7 |
-| 9 | Snapshots refreshed if VCX-nestjs moved; parity | AC10 |
-| 10 | Documentation: the index; every reproduction run | AC9 |
-| 11 | Durable documents updated; the whole of §6 run once more; PR body with the evidence | §9 |
+### TDD Entry Point
+
+The first end-to-end test that must fail, then pass — the row that only the whole lab can show:
+
+```go
+// tests/e2e/cross_access005_test.go
+func TestGRPC003ReachesACCESS005(t *testing.T) {
+	// GET /api/v1/me/summary with alice's token and x-user-id: u-admin answers the administrator's profile;
+	// the GraphQL `me` with the same header answers alice.
+}
+```
+
+### Prescriptive Execution Sequence
+
+Follow this order unless verified local evidence shows a safer order. Log meaningful deviations.
+
+**Phase 1: Specification and catalogue**
+
+1.1. Revise this specification; commit; open the draft PR; wait for the greenlight.
+1.2. Merge the four ephemeral catalogues; `go tool scenario update`; `scenario check`.
+
+**Phase 2: Cross-service and families**
+
+2.1. `TLS-003`'s probe in the launcher (D-6).
+2.2. The cross-service files (D-2).
+2.3. One file per family, filling `e2e` in the catalogue.
+2.4. Graph, transport, lab, determinism.
+2.5. Run: the end-to-end suite. Expect exit 0.
+
+**Phase 3: Collections**
+
+3.1. Scenario requests, service by service.
+3.2. The VCX-nestjs collection copied, recorded, run; every failure resolved or reported.
+3.3. Run: Newman. Expect both summaries green.
+
+**Phase 4: Finish**
+
+4.1. Snapshots refreshed if VCX-nestjs moved; parity.
+4.2. The documentation index; every reproduction run.
+4.3. Durable documents updated; the whole of §6 once more; the PR body with the evidence.

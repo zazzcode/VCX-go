@@ -164,7 +164,7 @@ The proposal's §5.3, unchanged.
 
 **Counts (provisional, Step 0's port map recounts).** 26 scenarios on 15 vulnerable operations (9 own routes, 2 Go-only own routes, `giftOrder` and 3 routes marked G in a service) and 8 settings or helpers (`GQL-001` to `GQL-004`, `GRPC-003`, `GRPC-007`, `TLS-001`, `RES-003`). 14 safe operations, its own endpoints. **0.93 safe for every vulnerable one**: most of its counterparts are counted in the service whose RPC does their work ([services README](README.md#how-operations-are-counted); [ambiguities note, A15](../notes/2026-12-03T00-00-00Z_proposal-ambiguities.md)).
 
-**Pins.** None of the six candidates. `github.com/99designs/gqlgen` at a current version; `golang.org/x/net` at the current version (the gateway requires `proto/` and the shared modules only, never a service module, so it inherits no service's pin). Confirmed in Step 4 ([004](../../specifications/004-dependency-pins.md)).
+**Pins.** None of the six candidates. `github.com/99designs/gqlgen` at a current version; `golang.org/x/net` at the current version (the gateway requires `proto/` and the shared modules only, never a service module, so it inherits no service's pin). Confirmed in Step 4 ([004](../../specifications/004-dependency-pins/README.md)).
 
 ## 9. Tests
 

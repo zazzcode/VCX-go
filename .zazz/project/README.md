@@ -17,5 +17,5 @@ What the lab is for and what will be built. These documents are for the people b
 Updated 2026-12-03.
 
 - **Step 0 (this change, branch `phase-0-plan-and-port-map`):** the plan, the architecture, the decision records, a specification for each service with its scenarios from the owner's proposal, a draft deliverable specification for every step, `AGENTS.md`, the skills. No Go code exists yet, so nothing in this repository can be run.
-- **Still to do in Step 0, on the same branch:** the port map — each of the 101 rows of the [catalogue](scenario-catalog.md) given its file and its function, the safe operations counted again, and the OWASP 2025 values checked against the lists OWASP publishes. Its contract is [000-plan-and-port-map.md](../specifications/000-plan-and-port-map.md).
+- **Still to do in Step 0, on the same branch:** the port map — each of the 101 rows of the [catalogue](scenario-catalog.md) given its file and its function, the safe operations counted again, and the OWASP 2025 values checked against the lists OWASP publishes. Its contract is [000-plan-and-port-map/README.md](../specifications/000-plan-and-port-map/README.md).
 - **Next:** Step 1, the foundation, in a new session. Its contract is [001-foundation](../specifications/001-foundation/README.md).
