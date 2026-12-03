@@ -16,6 +16,6 @@ A scanner is scored on false positives as much as on findings. A counterpart tha
 
 ## Consequences
 
-- Each service specification has a **Counts** line, provisional until Step 0's port map.
+- Each service specification has a **Counts** line, recounted by Step 0's [port map](../../project/port-map/README.md#3-counts).
 - A `GRPC` counterpart is an interceptor or an option, never a comment.
 - A counterpart is a scoped claim: "this pattern defeats this flaw for this payload", never "secure".

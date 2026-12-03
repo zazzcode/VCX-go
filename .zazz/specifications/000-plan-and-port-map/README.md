@@ -12,13 +12,13 @@
 **Decomposition rationale:** one PR, because the plan, the service specifications, the deliverable specifications and the port map describe one design and are reviewed against each other; splitting the port map off would leave the counts and OWASP values of the specifications unchecked when they merge. Rejected: a PR for the plan and a second for the port map
 **Integration branch:** `main` (confirmed: VCX-go's only long-lived branch)
 **Merge policy:** PR review required — agents commit/push feature branches only; the owner merges
-**Drafted:** 2026-12-03, on `phase-0-plan-and-port-map`. The plan part is written; the port map part is still to do on the same branch.
+**Drafted:** 2026-12-03, on `phase-0-plan-and-port-map`. The plan part and the port map (`.zazz/project/port-map/`) are written.
 **Shared run log:** `.zazz/ephemeral/000-plan-and-port-map-run-log.md` (local only, ignored by Git) (Port map section).
 **Execution tracking:** local run log only. `AGENTS.md` records that the repository has no work tracker
 **Implementation coordination:** Lead Agent working alone
 **Companion skills for implementation:** `spec-driven`, `pr-builder`, `doc-check`
 
-**Greenlight.** The plan part was written in this branch's first commits; the port map part follows on the same branch. The owner's review of the Step 0 PR is the greenlight.
+**Greenlight.** The plan part was written in this branch's first commits and the port map after it, on the same branch. The owner's review of the Step 0 PR is the greenlight.
 
 ---
 

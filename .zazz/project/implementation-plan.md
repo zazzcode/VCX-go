@@ -40,7 +40,7 @@ This change, and one more on the same branch.
 | `scenario-catalog.md`: 101 scenarios and 3 retired | Written |
 | A draft deliverable specification for Steps 0 to 5 | Written |
 | `AGENTS.md`, `.agents/skills/`, `.zcode/agents/` adapted to Go | Written |
-| **The port map** (`.zazz/project/port-map/`): each of the 101 rows with its file and its function; each retired ID with its reason; the safe operations counted again; each row's OWASP 2025 value checked against OWASP's published CWE lists, CWE-209 first | To do, per [000](../specifications/000-plan-and-port-map/README.md) |
+| **The port map** (`.zazz/project/port-map/`): each of the 101 rows with its file and its function; each retired ID with its reason; the safe operations counted again; each row's OWASP 2025 value checked against OWASP's published CWE lists, CWE-209 first | Written: [port-map/](port-map/README.md) |
 
 The port map does not add, drop or move a row without the owner.
 

@@ -18,6 +18,18 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 
 **Verification Impact.** AC2 and the link script run on the plan part: clean.
 
+### 2026-12-03 — Port map delivered
+
+**Source.** Implementation (the port map part of Step 0).
+
+**Changed Sections.** None of this specification's contract; the [port map](../../project/port-map/README.md) is new, and the service specifications, the catalogue, the ambiguities note, ADR-008 and ADR-012 are updated as §3 allows.
+
+**Rationale.** AC4 to AC6: each row placed, each 2025 value checked, the operations counted again.
+
+**Summary.** 101 rows placed in file and function, every span kept. OWASP 2025's published lists confirm 53 rows, move 21 (CWE-209 to A10: B1 settled) and leave 27 unlisted, which keep the proposal's value; the service tables stay verbatim and note their moves. The AC3 script found `POST /api/v1/auth/introspect` missing from `accounts` §4; it is added, so the lab counts 117 safe and 74 vulnerable operations (1.58). The skeleton of §8 follows the map. No row was added, dropped or moved to another service.
+
+**Verification Impact.** AC2, AC3, AC5, AC6, the link and size scripts: clean (the port map's §8). The verifier's read of AC4 to AC6 is the owner's review of the PR.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

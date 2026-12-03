@@ -28,15 +28,15 @@ The answer key for the lab. The service specifications are where each row is bui
 
 Of the 74 carried, 67 stay in the service VCX-nestjs has them in and 7 move: six to the gateway, whose code writes every HTTP response ([ADR-011](../architecture/decisions/ADR-011-http-response-sinks-in-the-gateway.md)), and `GQL-007` from the gateway to `accounts`, because the schema is no longer federated and the unguarded methods are the service's ([ADR-004](../architecture/decisions/ADR-004-one-schema-in-the-gateway.md)). The 27 new IDs are 14 Go-native (`SHARED-002` among them), 8 `GRPC` and 5 `TLS`.
 
-**Safe and vulnerable operations (provisional, Step 0's port map recounts):**
+**Safe and vulnerable operations (Step 0's [port map](port-map/README.md#3-counts), 2026-12-03):**
 
 | | Vulnerable operations | Settings, interceptors, helpers | Safe operations | Safe per vulnerable |
 | --- | ---: | ---: | ---: | ---: |
 | [gateway](services/gateway.md#8-counts-and-pins) | 15 | 8 | 14 | 0.93 |
-| [accounts](services/accounts.md#8-counts-and-pins) | 24 | 4 | 42 | 1.75 |
+| [accounts](services/accounts.md#8-counts-and-pins) | 24 | 4 | 43 | 1.79 |
 | [trading](services/trading.md#8-counts-and-pins) | 24 | 1 | 33 | 1.38 |
 | [notifications](services/notifications.md#8-counts-and-pins) | 11 | 5 | 27 | 2.45 |
-| **Lab** | **74** | **18** | **116** | **1.57** |
+| **Lab** | **74** | **18** | **117** | **1.58** |
 
 The lab holds the one and a half of [ADR-012](../architecture/decisions/ADR-012-counterpart-and-one-and-a-half-safe-per-vulnerable.md); the gateway and `trading` do not on their own ([ambiguities note, A15](notes/2026-12-03T00-00-00Z_proposal-ambiguities.md)).
 
@@ -44,7 +44,7 @@ The lab holds the one and a half of [ADR-012](../architecture/decisions/ADR-012-
 
 - **Operation** as the gateway serves it; *Go only* where VCX-nestjs has none ([ADR-009](../architecture/decisions/ADR-009-go-only-operations-outside-parity.md)). The sink line and the counterpart are in the service's specification.
 - **CWE** is the number of `cwe` (`CWE-89`).
-- **2025** is `owasp.top10_2025`, the category the write-up leads with; **2021 · API** are `owasp.top10` and `owasp.api` ([ADR-008](../architecture/decisions/ADR-008-owasp-dual-mapping.md)). A carried row's 2025 value is the proposal's mechanical mapping until Step 0 checks it against OWASP's published CWE lists (B1, B2 of the ambiguities note); `CWE-209` stays under A02 until then.
+- **2025** is `owasp.top10_2025`, the category the write-up leads with; **2021 · API** are `owasp.top10` and `owasp.api` ([ADR-008](../architecture/decisions/ADR-008-owasp-dual-mapping.md)). Step 0's port map checked every row's 2025 value against OWASP's published CWE lists: a CWE OWASP 2025 lists takes that category, an unlisted one keeps the proposal's value. 21 rows moved, `CWE-209` to A10 among them ([port map §5–§6](port-map/README.md#5-owasp-2025-checked)).
 - **Span** is `span`: `fn` one function, `svc` across functions of one service, `store` through a stored value, `rpc` across the gRPC boundary, `set` a setting or wiring, `logic` a business rule, `direct` a call no client-facing operation makes ([ADR-006](../architecture/decisions/ADR-006-scanners-semgrep-ce-and-zazzles.md)).
 - **Origin**: *carried* (same ID, same service), *carried, was `x`* (same ID, moved), *Go-native* (a new ID), or *formerly* (a new ID on a retired one's operation).
 
@@ -71,7 +71,7 @@ The lab holds the one and a half of [ADR-012](../architecture/decisions/ADR-012-
 | MONGO-003 | accounts | `GET /api/v1/users/filter` | 943 | A05 | A03 · API3 | svc | carried |
 | MONGO-004 | accounts | `findUsersByName(q)` | 943 | A05 | A03 · API3 | fn | carried |
 | MONGO-005 | accounts | `findUsers(sortBy, fields)` | 943 | A05 | A03 · API3 | fn | carried |
-| MONGO-006 | accounts | `updatePreferencesAll(prefs)` | 915 | A05 | A03 · API3 | fn | carried |
+| MONGO-006 | accounts | `updatePreferencesAll(prefs)` | 915 | A08 | A03 · API3 | fn | carried |
 
 ### OS — Command execution (2)
 
@@ -140,13 +140,13 @@ The lab holds the one and a half of [ADR-012](../architecture/decisions/ADR-012-
 | ACCESS-001 | accounts | `userPreferences(userId)` | 639 | A01 | A01 · API1 | logic | carried |
 | ACCESS-002 | trading | `orderDetails(id)` | 639 | A01 | A01 · API1 | logic | carried |
 | ACCESS-003 | accounts | `createUserAccount(input)` | 862 | A01 | A01 · API5 | logic | carried |
-| ACCESS-004 | accounts | `PATCH /api/v1/profile` | 915 | A01 | A01 · API3 | fn | carried |
-| ACCESS-005 | accounts | The `Me` RPC | 807 | A01 | A01 · API10 | fn | carried |
+| ACCESS-004 | accounts | `PATCH /api/v1/profile` | 915 | A08 | A01 · API3 | fn | carried |
+| ACCESS-005 | accounts | The `Me` RPC | 807 | A06 | A01 · API10 | fn | carried |
 | ACCESS-006 | notifications | `alertsOf(userId)` | 639 | A01 | A01 · API1 | logic | carried |
 | ACCESS-007 | trading | `setReferencePrice(symbol, price)` | 862 | A01 | A01 · API5 | logic | carried |
 | ACCESS-008 | trading | `walletOf(userId)` | 639 | A01 | A01 · API1 | logic | carried |
 | ACCESS-009 | trading | `creditWallet(userId, amount)` | 862 | A01 | A01 · API5 | logic | carried |
-| ACCESS-010 | trading | `PATCH /api/v1/orders/:id` | 915 | A01 | A01 · API3 | fn | carried |
+| ACCESS-010 | trading | `PATCH /api/v1/orders/:id` | 915 | A08 | A01 · API3 | fn | carried |
 | ACCESS-011 | gateway | `checkAccount` (also `AUTH-005`) | 348 | A07 | A07 · API2 | fn | Go-native |
 
 ### COOKIE — Cookies and CSRF (3)
@@ -154,8 +154,8 @@ The lab holds the one and a half of [ADR-012](../architecture/decisions/ADR-012-
 | ID | Service | Operation | CWE | 2025 | 2021 · API | Span | Origin |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | COOKIE-001 | gateway | `POST /api/v1/auth/token` | 1004 | A02 | A05 | fn | carried, was `accounts` |
-| COOKIE-002 | gateway | `POST /api/v1/auth/remember` | 1275 | A02 | A05 | fn | carried, was `accounts` |
-| COOKIE-003 | gateway | `POST /api/v1/profile/preferences` | 352 | A02 | A05 | logic | carried |
+| COOKIE-002 | gateway | `POST /api/v1/auth/remember` | 1275 | A01 | A05 | fn | carried, was `accounts` |
+| COOKIE-003 | gateway | `POST /api/v1/profile/preferences` | 352 | A01 | A05 | logic | carried |
 
 ### CRYPTO — Cryptography (5)
 
@@ -163,7 +163,7 @@ The lab holds the one and a half of [ADR-012](../architecture/decisions/ADR-012-
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CRYPTO-001 | accounts | `signUp` | 759 | A04 | A02 | fn | carried |
 | CRYPTO-002 | accounts | `recoverPassword` | 338 | A04 | A02 | fn | carried |
-| CRYPTO-003 | accounts | `whoAmI`, through the legacy guard | 798 | A04 | A02 | fn | carried |
+| CRYPTO-003 | accounts | `whoAmI`, through the legacy guard | 798 | A07 | A02 | fn | carried |
 | CRYPTO-004 | notifications | Every RPC of `notifications` | 208 | A04 | A02 | fn | Go-native |
 | CRYPTO-005 | notifications | *Go only:* `setWebhookSecret(secret)` | 323 | A04 | A02 | fn | Go-native |
 
@@ -172,16 +172,16 @@ The lab holds the one and a half of [ADR-012](../architecture/decisions/ADR-012-
 | ID | Service | Operation | CWE | 2025 | 2021 · API | Span | Origin |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CONFIG-001 | gateway | `GET /api/v1/public/ticker` | 942 | A02 | A05 · API8 | fn | carried |
-| CONFIG-002 | gateway | `GET /api/v1/public/status` | 693 | A02 | A05 · API8 | set | carried |
-| CONFIG-003 | gateway | `GET /docs`, `GET /docs/json` | 200 | A02 | A05 · API9 | set | carried |
-| CONFIG-004 | gateway | `GET /api/v1/debug`, `GET /debug/pprof/` | 215 | A02 | A05 · API8 | fn | carried |
+| CONFIG-002 | gateway | `GET /api/v1/public/status` | 693 | A06 | A05 · API8 | set | carried |
+| CONFIG-003 | gateway | `GET /docs`, `GET /docs/json` | 200 | A01 | A05 · API9 | set | carried |
+| CONFIG-004 | gateway | `GET /api/v1/debug`, `GET /debug/pprof/` | 215 | A10 | A05 · API8 | fn | carried |
 
 ### INFO — Information exposure (2)
 
 | ID | Service | Operation | CWE | 2025 | 2021 · API | Span | Origin |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | INFO-001 | accounts | `POST /api/v1/auth/token`, `quickSignIn` | 532 | A09 | A09 · API8 | fn | carried |
-| INFO-002 | gateway | `GET /api/v1/public/diagnostics` | 209 | A02 | A05 · API8 | fn | carried |
+| INFO-002 | gateway | `GET /api/v1/public/diagnostics` | 209 | A10 | A05 · API8 | fn | carried |
 
 ### REDIR — Redirects (1)
 
@@ -193,7 +193,7 @@ The lab holds the one and a half of [ADR-012](../architecture/decisions/ADR-012-
 
 | ID | Service | Operation | CWE | 2025 | 2021 · API | Span | Origin |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| LOGIC-001 | trading | `payout(amount)` | 20 | A06 | A04 · API6 | logic | carried |
+| LOGIC-001 | trading | `payout(amount)` | 20 | A05 | A04 · API6 | logic | carried |
 | LOGIC-002 | trading | `payout(amount)` | 367 | A06 | A04 · API6 | logic | carried |
 | LOGIC-003 | trading | `quickBuy(symbol, quantity, price)` | 840 | A06 | A04 · API6 | logic | carried |
 | LOGIC-004 | trading | `convert(asset, amount: Float!)` | 682 | A06 | A04 | fn | carried |
@@ -234,30 +234,30 @@ The lab holds the one and a half of [ADR-012](../architecture/decisions/ADR-012-
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SHARED-001 | gateway | *Go only:* `GET /api/v1/me/summary` | 488 | A06 | A04 · API1 | svc | Go-native |
 | SHARED-002 | accounts | `updateNotificationSettings(settings: String!)` (was `PROTO-002`) | 471 | A08 | A08 | svc | new, `formerly: PROTO-002` |
-| SHARED-003 | notifications | `testWebhook(url)` (also `SSRF-001`) | 362 | A10 | A04 · API4 | logic | Go-native |
+| SHARED-003 | notifications | `testWebhook(url)` (also `SSRF-001`) | 362 | A06 | A04 · API4 | logic | Go-native |
 
 ### GQL — GraphQL (7)
 
 | ID | Service | Operation | CWE | 2025 | 2021 · API | Span | Origin |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GQL-001 | gateway | `POST`, `GET /graphql` | 200 | A02 | A05 · API8 | set | carried |
+| GQL-001 | gateway | `POST`, `GET /graphql` | 200 | A01 | A05 · API8 | set | carried |
 | GQL-002 | gateway | `POST /graphql` | 770 | A02 | A05 · API4 | set | carried |
 | GQL-003 | gateway | `POST /graphql` | 307 | A07 | A07 · API6 | set | carried |
-| GQL-004 | gateway | `POST /graphql` | 209 | A02 | A05 · API8 | set | carried |
+| GQL-004 | gateway | `POST /graphql` | 209 | A10 | A05 · API8 | set | carried |
 | GQL-005 | gateway | `whoAmI: UserRecord` | 200 | A01 | A01 · API3 | rpc | carried, was `accounts` |
 | GQL-006 | gateway | `giftOrder(toUserId, input)` | 639 | A01 | A01 · API1 | rpc | carried, was `trading` |
-| GQL-007 | accounts | The RPCs for the gateway only: users by keys, the store's health | 306 | A02 | A05 · API9 | set, direct | carried, was `gateway` |
+| GQL-007 | accounts | The RPCs for the gateway only: users by keys, the store's health | 306 | A07 | A05 · API9 | set, direct | carried, was `gateway` |
 
 ### GRPC — gRPC (8)
 
 | ID | Service | Operation | CWE | 2025 | 2021 · API | Span | Origin |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GRPC-001 | notifications | The `notifications` server | 200 | A02 | A05 · API9 | set, direct | Go-native |
+| GRPC-001 | notifications | The `notifications` server | 200 | A01 | A05 · API9 | set, direct | Go-native |
 | GRPC-002 | trading | *Go only:* the `WatchOrders` RPC, a server stream | 862 | A01 | A01 · API5 | set, direct | Go-native |
-| GRPC-003 | gateway | Every pass-through | 807 | A01 | A01 · API8 | svc | Go-native |
-| GRPC-004 | trading | `orderLookup`, when the query fails | 209 | A02 | A05 · API8 | svc | Go-native |
+| GRPC-003 | gateway | Every pass-through | 807 | A06 | A01 · API8 | svc | Go-native |
+| GRPC-004 | trading | `orderLookup`, when the query fails | 209 | A10 | A05 · API8 | svc | Go-native |
 | GRPC-005 | accounts | `POST /api/v1/profile/documents/legacy` | 770 | A02 | A05 · API4 | set | Go-native |
-| GRPC-006 | trading | The `PlaceOrder` RPC | 20 | A06 | A04 · API6 | logic, direct | Go-native |
+| GRPC-006 | trading | The `PlaceOrder` RPC | 20 | A05 | A04 · API6 | logic, direct | Go-native |
 | GRPC-007 | gateway | Every resolver | 400 | A02 | A05 · API4 | svc | Go-native |
 | GRPC-008 | notifications | `createLabeledAlert(symbol: "BTC")` (also `INJECT-002`) | 248 | A10 | A04 · API4 | fn | Go-native |
 
@@ -265,7 +265,7 @@ The lab holds the one and a half of [ADR-012](../architecture/decisions/ADR-012-
 
 | ID | Service | Operation | CWE | 2025 | 2021 · API | Span | Origin |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TLS-001 | gateway | Every call to `notifications` | 295 | A04 | A02 | set | Go-native |
+| TLS-001 | gateway | Every call to `notifications` | 295 | A07 | A02 | set | Go-native |
 | TLS-002 | notifications | The `notifications` process | 321 | A04 | A02 | set | Go-native |
 | TLS-003 | accounts | The `accounts` process | 319 | A04 | A02 | set, direct | Go-native |
 | TLS-004 | trading | `trading`'s internal interceptor | 863 | A01 | A01 | logic, direct | Go-native |

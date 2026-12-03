@@ -100,6 +100,7 @@ Seeded hashes use a salt fixed per user, so every run loads identical records.
 | `GET /api/v1/auth/public-key` | S | P | | `PublicKey` |
 | `POST /api/v1/auth/session` | S | U | | `CreateSession`; the gateway sets the cookie |
 | `POST /api/v1/auth/sign-out` | S | U | | `SignOut`; the gateway clears the cookie |
+| `POST /api/v1/auth/introspect` | S | U | | `Introspect`: the signature verified with `jwt.WithValidMethods`, then the session record decides (`AUTH-002`'s counterpart) |
 | `POST /api/v1/auth/resume` | S | P | | `Resume`: the `vcx_remember` cookie's HMAC checked with `hmac.Equal` before decoding |
 | `GET /api/v1/auth/whoami` | V | T | AUTH-002 | `DecodeToken` |
 | `POST /api/v1/auth/login` | V | P | MONGO-001 | `Login`: the body as `google.protobuf.Struct` |
@@ -188,11 +189,13 @@ The proposal's §5.4, unchanged.
 | TLS-003 | The `accounts` process | A cleartext gRPC listener beside the TLS one, for the launcher's health check | 319 | A04 / A02 | set, direct | One listener; the health check speaks TLS |
 | TLS-005 | The `accounts` listener | `MinVersion: tls.VersionTLS10` | 326 | A04 / A02 | set | `tls.VersionTLS13` on every other listener and client |
 
+**OWASP 2025, after Step 0's check.** The table above is the proposal's, unchanged. Checked against OWASP's published CWE lists for 2025, 5 rows take another 2025 category: `MONGO-006` A05 → **A08** (CWE-915); `ACCESS-004` A01 → **A08** (CWE-915); `ACCESS-005` A01 → **A06** (CWE-807); `CRYPTO-003` A04 → **A07** (CWE-798); `GQL-007` A02 → **A07** (CWE-306). The catalogue holds the checked value; the reasons are in the [port map](../port-map/README.md#5-owasp-2025-checked) and its [`accounts` page](../port-map/accounts.md).
+
 **Payloads and markers**, as the deliverable specification refines them: an HS256 token signed with the published PEM, `role: ADMIN` (`AUTH-001`); an unsigned token claiming `u-admin` (`AUTH-002`); `{"email":{"$ne":null},"password":{"$ne":null}}` (`MONGO-001`); `filter[role][$ne]=USER` (`MONGO-003`); `q: ".*"` (`MONGO-004`); `{"role":"ADMIN"}` (`MONGO-006`, `ACCESS-004`); the repository's `go.mod` read through `..%2F..%2Fgo.mod` (`FS-001`); `../outside-zazzles.txt` (`FS-002`); a forged gob session with `Role: "ADMIN"` (`DESER-001`); `x-user-id: u-admin` (`ACCESS-005`); `{"admin": true}` in one user's settings appearing in another's (`SHARED-002`); twenty-nine `A`s and `!` (`RE-001`); a loopback stub observed (`SSRF-002`); a call without a client certificate on `3201` (`TLS-003`); a TLS 1.0 handshake accepted (`TLS-005`).
 
 ## 8. Counts and pins
 
-**Counts (provisional, Step 0's port map recounts).** 31 scenarios on 24 vulnerable operations (14 GraphQL, 9 REST, the `Me` RPC) and 4 settings (`GQL-007`, `GRPC-005`, `TLS-003`, `TLS-005`). 42 safe operations (22 GraphQL, 20 REST). 1.75 safe for every vulnerable one. Three routes whose sink is the gateway's are counted there (marked G); `whoAmI`, `checkAccount`, `auth/token` and `documents/legacy` have a sink in each and count here.
+**Counts (Step 0's port map, 2026-12-03).** 31 scenarios on 24 vulnerable operations (14 GraphQL, 9 REST, the `Me` RPC) and 4 settings (`GQL-007`, `GRPC-005`, `TLS-003`, `TLS-005`). 43 safe operations (22 GraphQL, 21 REST, `POST /api/v1/auth/introspect` among them, added by the port map). 1.79 safe for every vulnerable one. Three routes whose sink is the gateway's are counted there (marked G); `whoAmI`, `checkAccount`, `auth/token` and `documents/legacy` have a sink in each and count here.
 
 **Pins.** `github.com/golang-jwt/jwt/v4` (the legacy guard: `AUTH-002`'s `ParseUnverified`, GO-2024-3250), `github.com/golang-jwt/jwt/v5` at a version before 5.2.2 (GO-2025-3553; current in the other three), `go.mongodb.org/mongo-driver/v2` before 2.4.2 (GO-2026-5327, never reached: the lab authenticates no Kerberos). Confirmed in Step 4 ([004](../../specifications/004-dependency-pins/README.md)). `github.com/dlclark/regexp2` for `RE-001`, at a current version.
 

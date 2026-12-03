@@ -175,4 +175,4 @@ Decided by the owner on 2026-12-03: the star; TLS inside with the `TLS` family; 
 | ID | Question | Default until confirmed |
 | --- | --- | --- |
 | O1 | The advisory number of the `expr-lang/expr` memory-exhaustion candidate | Confirmed with `govulncheck` in Step 4 before it is listed; until then the pin is not counted |
-| O2 | Whether CWE-209 sits under A02 or A10 of OWASP 2025 | Checked in Step 0 against OWASP's published list; until then `GQL-004`, `INFO-002` and `GRPC-004` carry A02, as the proposal's tables do |
+| O2 | Whether CWE-209 sits under A02 or A10 of OWASP 2025 | **Settled** in Step 0: OWASP 2025 lists CWE-209 under A10; `GQL-004`, `INFO-002` and `GRPC-004` carry A10 ([port map §5](port-map/README.md#5-owasp-2025-checked)) |

@@ -24,7 +24,7 @@ A carried row's 2025 value follows its 2021 category:
 | A07, A08, A09 | unchanged |
 | A10 Server-Side Request Forgery | A01 |
 
-A Go row better described by A10:2025 says so (`ERR-001`, `SHARED-003`, `GRPC-008`). Step 0 checks each row against the CWE lists OWASP publishes for 2025; CWE-209 (A02 or A10) is the first to check. A change moves the row in the catalogue and in its service specification.
+A Go row better described by A10:2025 says so (`ERR-001`, `GRPC-008`). **Step 0 checked every row** against the CWE lists OWASP publishes for 2025: a CWE a 2025 category lists takes that category, and an unlisted one keeps the mechanical value above. 21 rows moved, CWE-209 to A10 among them (`SHARED-003` to A06 with CWE-362). The catalogue holds the checked value, and each service specification notes its moves under its table ([port map §5](../../project/port-map/README.md#5-owasp-2025-checked)).
 
 ### The catalogue schema's five new fields
 

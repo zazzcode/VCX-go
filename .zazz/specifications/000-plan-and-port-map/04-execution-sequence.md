@@ -39,7 +39,7 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 ```markdown
 | ID | Sink: file · function | Counterparts: file · function | Span | 2025 | Note |
 | --- | --- | --- | --- | --- | --- |
-| SQL-001 | `trading/internal/orders/lookup.go` · `(*Store).LookupByID` | `trading/internal/orders/store.go` · `(*Store).ByID` | fn ✓ | A05 ✓ | |
+| SQL-001 | `trading/internal/api/orders.go` · `(*Server).OrderLookup` | `trading/internal/api/orders.go` · `(*Server).GetOrder`, `(*Server).OrderByReference` | fn ✓ | A05 ✓ | |
 
 ## For the owner
 

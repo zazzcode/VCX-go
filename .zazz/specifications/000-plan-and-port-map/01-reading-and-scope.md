@@ -78,7 +78,7 @@ This specification is approved for one PR. Implementation must follow this revie
 
 **Review units owned by this specification.**
 
-- The Step 0 PR — the plan (written) and the port map (to do); evidence: the scripts of AC2, AC3 and AC8 and their output.
+- The Step 0 PR — the plan and the port map (both written); evidence: the scripts of AC2, AC3 and AC8 and their output.
 
 ### Strict Scope Constraint
 

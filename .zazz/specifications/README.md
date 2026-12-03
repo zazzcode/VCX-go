@@ -32,7 +32,7 @@ The steps are defined in the [implementation plan](../project/implementation-pla
 
 | Specification | Step | Branch | Status |
 | --- | --- | --- | --- |
-| [`000-plan-and-port-map`](000-plan-and-port-map/README.md) | 0 — Plan, architecture, service specifications, port map | `phase-0-plan-and-port-map` | Plan written; port map to do on the same branch; draft PR not yet opened |
+| [`000-plan-and-port-map`](000-plan-and-port-map/README.md) | 0 — Plan, architecture, service specifications, port map | `phase-0-plan-and-port-map` | Plan and port map written; draft PR open ([#1](https://github.com/zazzcode/VCX-go/pull/1)) |
 | [`001-foundation`](001-foundation/README.md) | 1 — Foundation | `phase-1-foundation` | Drafted on phase-0, awaiting greenlight |
 | [`002a-accounts`](002a-accounts/README.md) | 2a — The `accounts` service | `phase-2a-accounts` | Drafted on phase-0, awaiting greenlight |
 | [`002b-trading`](002b-trading/README.md) | 2b — The `trading` service | `phase-2b-trading` | Drafted on phase-0, awaiting greenlight |

@@ -65,7 +65,7 @@ Paste this into a fresh implementation session, **on this same branch, before th
 You are starting fresh in the worktree at <absolute path of the phase-0-plan-and-port-map worktree>, on branch `phase-0-plan-and-port-map`, whose plan part is committed.
 Your task is to implement Step 0, the plan and the port map of VCX-go.
 
-Specification: .zazz/specifications/000-plan-and-port-map.md
+Specification: .zazz/specifications/000-plan-and-port-map/README.md
 Shared run log: .zazz/ephemeral/000-plan-and-port-map-run-log.md
 Execution tracking: local run log only
 Implementation coordination: Lead Agent working alone
@@ -119,7 +119,7 @@ VERIFIER SUB-AGENT
 After your own DoD checklist is green, dispatch a fresh sub-agent:
 
   "You are verifying Step 0, the plan and the port map of VCX-go in <worktree path>. Read the
-  specification at .zazz/specifications/000-plan-and-port-map.md and the shared run log at
+  specification at .zazz/specifications/000-plan-and-port-map/README.md and the shared run log at
   .zazz/ephemeral/000-plan-and-port-map-run-log.md. Follow the Implementation Rules. For each AC,
   independently verify it by running the cited test or command with GOWORK=off from its
   module. Cross-check deviations and QA findings logged in the run log against the code.
