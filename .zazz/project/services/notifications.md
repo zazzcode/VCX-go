@@ -66,7 +66,7 @@ An alert is delivered as in VCX-nestjs: the client calls `tickPrices` on `tradin
 | `createAlert(input): Alert!` | S | U | | `CreateAlert`: `slog`, the label an attribute; `strings.Cut` |
 | `createRuleAlert(rule): Alert!` | S | U | | `CreateRuleAlert`: a structured rule |
 | `deleteAlert(id): Alert!` | S | U | | `DeleteAlert` |
-| `evaluateAlerts(prices): [Delivery!]!` | S | A | | `EvaluateAlerts`: the guarded client; a smart alert's expression run with an environment of the price alone |
+| `evaluateAlerts(prices): [Delivery!]!` | S | A | | `EvaluateAlerts`: the guarded client; a rule alert by its structured rule, a smart alert's stored expression run with an environment that holds the alert's store (`DESER-002`'s sink) |
 | `alertsOf(userId): [Alert!]!` | V | U | ACCESS-006 | `AlertsOf` |
 | `testWebhook(url): Delivery!` | V | U | SSRF-001, SHARED-003 | `TestWebhook` |
 | `pingWebhook(url): Delivery!` | V | U | OS-002 | `PingWebhook` |
