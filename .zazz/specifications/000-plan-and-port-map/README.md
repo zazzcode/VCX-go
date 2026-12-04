@@ -7,7 +7,7 @@
 **Project Owner:** @zazzcode
 **Deliverable Owner:** @zazzcode
 **Delivery topology:** single-deliverable branch
-**Review artifact:** one PR for this specification, opened as a draft from its first checkpoint ([#1](https://github.com/zazzcode/VCX-go/pull/1), merged 2026-12-03); a second, `phase-0-plan-and-port-map-corrections`, carries the corrections an independent verification found after the merge
+**Review artifact:** one PR for this specification, opened as a draft from its first checkpoint ([#1](https://github.com/zazzcode/VCX-go/pull/1), merged 2026-12-03); a second, `phase-0-plan-and-port-map-corrections` ([#2](https://github.com/zazzcode/VCX-go/pull/2)), carries the corrections an independent verification found after the merge
 **Approved review shape:** one PR for the plan and the port map, and one follow-up for its corrections, which the owner approved on 2026-12-04 ([§13](06-change-log.md#13-implementation-and-review-change-log))
 **Decomposition rationale:** one PR, because the plan, the service specifications, the deliverable specifications and the port map describe one design and are reviewed against each other; splitting the port map off would leave the counts and OWASP values of the specifications unchecked when they merge. Rejected: a PR for the plan and a second for the port map
 **Integration branch:** `main` (confirmed: VCX-go's only long-lived branch)
