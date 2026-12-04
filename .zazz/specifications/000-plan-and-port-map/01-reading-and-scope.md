@@ -95,7 +95,7 @@ Every file modification lives under `.zazz/`, `.agents/`, `.zcode/`, `AGENTS.md`
 | `.zazz/project/port-map/README.md` | New | How to read the map; counts table; change list |
 | `.zazz/project/port-map/{gateway,accounts,trading,notifications}.md` | New; re-filed 2026-12-04 | One row per scenario: sink and counterparts by file and function, a twin's code in files of its own |
 | `.zazz/project/services/*.md` §4 (one note in `notifications`, one route in `accounts`), §8, `.zazz/project/scenario-catalog.md` §1, §3, §7 | Modified | Counts and 2025 values the map changes; two notes that disagreed with their rows |
-| `.zazz/project/notes/2026-12-03T00-00-00Z_proposal-ambiguities.md` | Modified | B1, B2, B4 settled; the owner's answers to section A |
+| `.zazz/project/notes/2026-12-03T00-00-00Z_proposal-ambiguities.md` and its row in `.zazz/project/notes/README.md` | Modified | B1, B2, B4 settled; the owner's answers to section A |
 | `.zazz/project/implementation-plan.md`, `.zazz/architecture/decisions/`, `.zazz/architecture/security-model.md` §5, `.zazz/specifications/` (its index, the decisions part of `001` to `002d`, and this specification), `.zcode/agents/service-builder.md` | Modified in the follow-up | The owner's decisions (ADR-001; a twin's own file), the three shared changes a builder makes, and a table of contents where the size rule asks for one |
 
 ### Out Of Scope

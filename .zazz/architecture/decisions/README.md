@@ -4,7 +4,7 @@ Each record is one decision that is expensive to reverse: what was chosen, what 
 
 | Record | Decision | Status |
 | --- | --- | --- |
-| [ADR-001](ADR-001-go-modules-one-per-service.md) | One Go module per service, each built, tested and scanned from its own build list (`GOWORK=off`); `main` in each service module | Proposed 2026-12-03; waits on the owner |
+| [ADR-001](ADR-001-go-modules-one-per-service.md) | One Go module per service, each built, tested and scanned from its own build list (`GOWORK=off`); `main` in each service module | Decided by the owner 2026-12-04 |
 | [ADR-002](ADR-002-star-services-never-call-each-other.md) | The star: services never call each other | Decided by the owner 2026-12-03 |
 | [ADR-003](ADR-003-grpc-over-mutual-tls-inside.md) | gRPC over mutual TLS inside, a certificate per run; HTTP/1.1 cleartext at the edge; no HTTP on a service | Decided by the owner 2026-12-03 |
 | [ADR-004](ADR-004-one-schema-in-the-gateway.md) | One GraphQL schema, owned by the gateway, with gqlgen | Accepted 2026-12-03 (Q3) |

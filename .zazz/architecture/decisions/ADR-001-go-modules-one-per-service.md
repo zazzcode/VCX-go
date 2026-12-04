@@ -1,6 +1,6 @@
 # ADR-001 — One Go module per service, each built from its own build list
 
-**Status:** Proposed in Step 0. The module-per-service shape is the owner's (proposal §4); building each with `GOWORK=off` and keeping `main` inside each service module are this plan's, and wait on the owner (ambiguities A1, A2)
+**Status:** Decided by the owner 2026-12-04 (ambiguities A1, A2). The module-per-service shape is the owner's (proposal §4); building each with `GOWORK=off` and keeping `main` inside each service module were proposed in Step 0 and approved with every default of the [ambiguities note](../../project/notes/2026-12-03T00-00-00Z_proposal-ambiguities.md)'s section A
 **Date:** 2026-12-03
 
 ## Context

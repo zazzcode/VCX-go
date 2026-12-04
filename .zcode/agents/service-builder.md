@@ -32,6 +32,7 @@ They are in `.agents/skills/`, and you read one when you reach its step: `spec-b
 - Your service's integration tests: `GOWORK=off go test -tags integration ./test/...`, with `-race` before you report. They start your service alone, with its own engine, through `internal/labtest`. No other service runs.
 - A handler calls `protovalidate` on its request first, except where a scenario says it does not. Errors are gRPC statuses with a `vcx.common.v1.ErrorDetail`. Every outbound request goes through `internal/labnet`.
 - The sink marker is a comment on the vulnerable line: `// SQL-003 / CWE-89: <what is wrong>`. Names in code stay neutral.
+- A twin goes in a file of its own, as your rows of the port map name: its handler, and every function only it calls, are written in files that hold no counterpart, in the same package. The code used for training and the code used for remediation are never in one file.
 
 ## Your checkpoints
 
