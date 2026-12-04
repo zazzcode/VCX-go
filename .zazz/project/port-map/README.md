@@ -39,16 +39,16 @@
 
 **What binds the builder.** The package, the function, and therefore the span, are the plan's, and so is a twin's separation from its counterpart. A file's name inside its package and a helper's name may be refined in the builder's branch, as each deliverable specification allows, provided no file comes to hold both sides of a scenario; a change that moves a sink to another function, file or package updates the row here in the same commit, and one that changes the span stops for the owner. Names stay neutral (`AGENTS.md`, invariant 10): no function here names its flaw.
 
-**Six files are on both sides of the map as a whole**, the vulnerable side of one row and the counterpart side of another; no row names a file twice. Each is one function with two roles in two scenarios, in a file of its own, or a server's wiring:
+**Six files are on both sides of the map as a whole**, the vulnerable side of one row and the counterpart side of another; no row names a file twice. In the first three, one function has two roles, in two or three scenarios, and sits in a file of its own; the last three are a server's wiring:
 
 | File | Its two roles |
 | --- | --- |
 | `gateway/clients/rest_call.go` | `RestCall` is `GRPC-003`'s sink and `GRPC-007`'s counterpart |
 | `gateway/clients/graph_call.go` | `GraphCall` is `GRPC-007`'s sink and `GRPC-003`'s counterpart |
 | `trading/internal/api/place_order.go` | `PlaceOrder` is `GRPC-006`'s sink, when dialed directly, and the counterpart of `LOGIC-003` and `INT-001` |
-| `accounts/internal/server/server.go` | Wiring: `New` is `GQL-007`'s and `GRPC-005`'s sink, and `GRPC-001`'s and `GRPC-002`'s counterpart |
-| `trading/internal/server/server.go` | Wiring: `New` is `GRPC-002`'s sink, and `GQL-007`'s, `GRPC-001`'s and `GRPC-005`'s counterpart |
-| `notifications/internal/server/server.go` | Wiring: `New` is `GRPC-001`'s sink, `GQL-007`'s second site, and the chain `GRPC-008` leaves without recovery; and `GRPC-002`'s and `GRPC-005`'s counterpart |
+| `accounts/internal/server/server.go` | Wiring: `gatewayOnly` is `GQL-007`'s sink and `New` is `GRPC-005`'s; `New` is also `GRPC-001`'s and `GRPC-002`'s counterpart |
+| `trading/internal/server/server.go` | Wiring: `New` is `GRPC-002`'s sink and `GRPC-001`'s and `GRPC-005`'s counterpart; `gatewayOnly`, enforced, is `GQL-007`'s |
+| `notifications/internal/server/server.go` | Wiring: `New` registers reflection, `GRPC-001`'s sink, and builds the chain `GRPC-008` leaves without recovery; `gatewayOnly` is `GQL-007`'s second site; `New` is also `GRPC-002`'s and `GRPC-005`'s counterpart |
 
 The two sides of each row are still in different files: the counterpart of a row sunk in a `server.go` is another service's `server.go`.
 
@@ -137,7 +137,7 @@ Other changes this map made:
 - **`accounts` §4** gains `POST /api/v1/auth/introspect` → `Introspect` ([§3](#3-counts)).
 - **The Counts lines** of the four specifications and the catalogue's totals are no longer provisional.
 - **The ambiguities note**: B1, B2 and B4 settled; A15's numbers updated.
-- **2026-12-04:** every twin's code re-filed into files of its own, by the owner's decision ([§2](#2-how-to-read-a-row)). No function, package or span moved, and no row was added or dropped.
+- **2026-12-04:** every twin's code re-filed into files of its own, by the owner's decision ([§2](#2-how-to-read-a-row)). 86 rows name other files than before; each row's functions, their packages and every span are as they were, and no row was added or dropped. One sink is named as it should have been: `CRYPTO-003`'s, a function where the row named a value.
 
 ## 7. For the owner
 
@@ -161,7 +161,7 @@ On 2026-12-03, by scripts in the session's scratch directory (not committed: Ste
 
 On 2026-12-04, on `phase-0-plan-and-port-map-corrections`, by checks rebuilt under `.zazz/ephemeral/000-plan-and-port-map-checks/` (not committed, as before), after the re-filing:
 
-- **AC2, AC3 and AC6:** as above. The re-filing moved no function, package or span, and the counts are read from the specifications' tables.
+- **AC2, AC3 and AC6:** as above. The re-filing changed which files the rows name, not which functions, packages or spans, and the counts are read from the specifications' tables.
 - **AC4:** 101 rows, each with a sink and at least one counterpart, every span and CWE equal to its specification's; **no row names a file on both of its sides**; the files with two roles over the four maps are the six [§2](#2-how-to-read-a-row) lists, and no others; every file a row names in its own module is named in its map's §1.
 - **AC5:** the 2025 value of each catalogue row equals the rule's result, and no entry of the catalogue's §7 contradicts a row of its own (the one that did, `GRPC-003`'s, is corrected).
 - **AC8:** every relative link and anchor of the repository's documents resolves, vendored skills excluded as before; no document is 400 lines or more.
