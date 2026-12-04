@@ -2,6 +2,34 @@
 
 *Sections 4 and 5 of the specification's [index](README.md).*
 
+## Contents
+
+- [4. Decisions](#4-decisions)
+  - [D-1 — Modules per ADR-001](#d-1--modules-per-adr-001)
+  - [D-2 — Tools in the root module, gqlgen in the gateway](#d-2--tools-in-the-root-module-gqlgen-in-the-gateway)
+  - [D-3 — Skeleton protos with one pattern RPC](#d-3--skeleton-protos-with-one-pattern-rpc)
+  - [D-4 — Local generation; the generator pair recorded](#d-4--local-generation-the-generator-pair-recorded)
+  - [D-5 — The schema from a snapshot](#d-5--the-schema-from-a-snapshot)
+  - [D-6 — The whole API as stubs](#d-6--the-whole-api-as-stubs)
+  - [D-7 — Hardened call helpers](#d-7--hardened-call-helpers)
+  - [D-8 — Engines fetched, checked, started first](#d-8--engines-fetched-checked-started-first)
+  - [D-9 — Authority and secrets handed on a pipe](#d-9--authority-and-secrets-handed-on-a-pipe)
+  - [D-10 — Hardened settings everywhere](#d-10--hardened-settings-everywhere)
+  - [D-11 — Ground truth tools in Go](#d-11--ground-truth-tools-in-go)
+  - [D-12 — The companion change to VCX-nestjs](#d-12--the-companion-change-to-vcx-nestjs)
+  - [D-13 — The planned commands](#d-13--the-planned-commands)
+- [5. Agent Implementation Rules](#5-agent-implementation-rules)
+  - [Team Integration](#team-integration)
+  - [Command Working Directory](#command-working-directory)
+  - [Commit And Push](#commit-and-push)
+  - [Scope Verification](#scope-verification)
+  - [Autonomy Boundaries](#autonomy-boundaries)
+  - [Run Log](#run-log)
+  - [Execution Tracking](#execution-tracking)
+  - [Lead Agent / Contributor Agent Coordination](#lead-agent--contributor-agent-coordination)
+  - [Independent QA / Verification Agents](#independent-qa--verification-agents)
+  - [Halt Conditions](#halt-conditions)
+
 ## 4. Decisions
 
 Each decision answers "why this over the obvious alternative?"
