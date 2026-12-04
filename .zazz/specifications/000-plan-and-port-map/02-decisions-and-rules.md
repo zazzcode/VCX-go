@@ -20,7 +20,7 @@ Each decision answers "why this over the obvious alternative?"
 
 ### D-3 — Paths follow repository-layout
 
-**Decision.** The map names `<service>/internal/<area>/<file>.go`, the gateway's `gateway/graph/`, `gateway/rest/`, `gateway/clients/`; file names are feature names.
+**Decision.** The map names `<service>/internal/<area>/<file>.go`, the gateway's `gateway/graph/`, `gateway/rest/`, `gateway/clients/`; file names are feature names. A twin's code — its handler and every function only it calls — is named in files of their own inside the same package, never in a file that holds its counterpart ([security-model §5](../../architecture/security-model.md#5-how-a-deliberate-flaw-is-added); decided by the owner on 2026-12-04, so that the code used for training and the code used for remediation are in different files).
 
 **Why.** A builder places code where the map says; a name that described the flaw would give the answer key away.
 

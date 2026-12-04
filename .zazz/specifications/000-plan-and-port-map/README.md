@@ -7,8 +7,8 @@
 **Project Owner:** @zazzcode
 **Deliverable Owner:** @zazzcode
 **Delivery topology:** single-deliverable branch
-**Review artifact:** one PR for this specification, opened as a draft from its first checkpoint
-**Approved review shape:** one PR
+**Review artifact:** one PR for this specification, opened as a draft from its first checkpoint ([#1](https://github.com/zazzcode/VCX-go/pull/1), merged 2026-12-03); a second, `phase-0-plan-and-port-map-corrections`, carries the corrections an independent verification found after the merge
+**Approved review shape:** one PR for the plan and the port map, and one follow-up for its corrections, which the owner approved on 2026-12-04 ([§13](06-change-log.md#13-implementation-and-review-change-log))
 **Decomposition rationale:** one PR, because the plan, the service specifications, the deliverable specifications and the port map describe one design and are reviewed against each other; splitting the port map off would leave the counts and OWASP values of the specifications unchecked when they merge. Rejected: a PR for the plan and a second for the port map
 **Integration branch:** `main` (confirmed: VCX-go's only long-lived branch)
 **Merge policy:** PR review required — agents commit/push feature branches only; the owner merges
@@ -18,7 +18,7 @@
 **Implementation coordination:** Lead Agent working alone
 **Companion skills for implementation:** `spec-driven`, `pr-builder`, `doc-check`
 
-**Greenlight.** The plan part was written in this branch's first commits and the port map after it, on the same branch. The owner's review of the Step 0 PR is the greenlight.
+**Greenlight.** The plan part was written in this branch's first commits and the port map after it, on the same branch. The owner's review of the Step 0 PR is the greenlight. On 2026-12-04 the owner approved every default of the [ambiguities note](../../project/notes/2026-12-03T00-00-00Z_proposal-ambiguities.md)'s section A, which closes §10, and decided that a twin's code goes in files of its own.
 
 ---
 

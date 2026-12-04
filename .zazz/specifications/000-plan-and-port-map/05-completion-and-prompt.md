@@ -21,8 +21,8 @@
 
 Resolve these before code is written. Log each answer in the run log.
 
-- **OQ-1** — A1 — modules, `GOWORK=off`, `main` per service module: changes the paths the map names.
-- **OQ-2** — A15 — the ratio per service or for the lab: changes what the recount must reach.
+- **OQ-1** — A1 — modules, `GOWORK=off`, `main` per service module: changes the paths the map names. **Resolved 2026-12-04:** the owner approved the default; [ADR-001](../../architecture/decisions/ADR-001-go-modules-one-per-service.md) is decided.
+- **OQ-2** — A15 — the ratio per service or for the lab: changes what the recount must reach. **Resolved 2026-12-04:** the owner approved the default: held for the lab, reported per service.
 
 ---
 

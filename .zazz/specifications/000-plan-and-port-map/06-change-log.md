@@ -30,6 +30,18 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 
 **Verification Impact.** AC2, AC3, AC5, AC6, the link and size scripts: clean (the port map's §8). The verifier's read of AC4 to AC6 is the owner's review of the PR.
 
+### 2026-12-04 — Verified after the merge; the owner's decisions
+
+**Source.** An independent verification of the merged branch on 2026-12-04 (the checks rebuilt, and three fresh-context reviews), then Deliverable Owner decisions.
+
+**Changed Sections.** [README](README.md) (review artifact, approved review shape, greenlight), [§3](01-reading-and-scope.md#3-scope) (review shape, the in-scope table), [§4 D-3](02-decisions-and-rules.md#4-decisions), [§6 AC1](03-criteria-and-tests.md#6-acceptance-criteria), [§8](04-execution-sequence.md#8-tdd-entry-point--prescriptive-execution-sequence) (the skeleton), [§9](05-completion-and-prompt.md#9-definition-of-done), [§10](05-completion-and-prompt.md#10-open-questions).
+
+**Rationale.** The verification confirmed AC1 to AC4 and AC6 to AC8 against their sources, and found AC5 failing on one value: the catalogue's §7 example for `GRPC-003` said `A01` where its own row says `A06`. It found the port map naming a twin in its counterpart's file for 70 of the 87 rows whose counterpart is an operation, against security-model §5 and `project.md`: a conflict of a convention §1.d names (halt condition 6), which §8's own skeleton repeated and no "For the owner" had raised. It found five smaller disagreements. The owner had not been asked: §10 had no answer, and the previous entry had made the owner's review of the pull request stand in for the verifier §5 names.
+
+**Summary.** The owner decided on 2026-12-04: a twin's code goes in files of its own, so that the code used for training and the code used for remediation are in different files; every default of the ambiguities note's section A stands, which closes OQ-1 and OQ-2 and makes ADR-001 decided; and this deliverable has a second pull request for its corrections. In place here: the review shape and the in-scope table name the follow-up; D-3 binds a twin's separation from its counterpart; AC1 no longer lists ADR-001 as proposed; the skeleton's row puts its sink in a file of its own; §10 records both resolutions. On the branch: the port map's rows re-filed so that no row names a file on both of its sides; the owner's answers written into the ambiguities note; and the smaller corrections made: the catalogue's example; the three shared changes a builder makes where `implementation-plan.md` named two; a table of contents in five decisions parts; `/debug/pprof/` counted as the Go-only route its row says it is; `CRYPTO-003`'s sink named as the function an `fn` row needs; and `evaluateAlerts` described by what it does with a smart alert, not by its counterpart's technique.
+
+**Verification Impact.** AC2, AC3, AC6 and AC8 are unaffected by the re-filing: no function, package or span moves, and the counts are read from the specifications' tables. AC4 and the §1.d conventions gain one assertion, that no row of the map names a file on both of its sides. AC5 passes once the example carries `A06`. A fresh-context verifier reads the branch again before it is marked ready (§9).
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*
