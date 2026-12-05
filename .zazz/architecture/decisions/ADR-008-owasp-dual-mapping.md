@@ -1,6 +1,6 @@
 # ADR-008 — OWASP Top 10:2025 and 2021, beside the API Security Top 10; the catalogue's five new fields
 
-**Status:** Accepted as the default of Q11, 2026-12-03. Each row's 2025 value is checked in Step 0's port map
+**Status:** Accepted as the default of Q11, 2026-12-03. Each row's 2025 value is checked in Step 0's port map. The table of the five fields was settled by the owner on 2026-12-05, answering [OQ-5 of 001](../../specifications/001-foundation/05-completion-and-prompt.md#10-open-questions): `span` an array of one or two values with `direct` only beside another, `labs` the repositories' names
 **Date:** 2026-12-03
 
 ## Context

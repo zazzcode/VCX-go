@@ -128,7 +128,8 @@ ORDER OF WORK
 6. Execute the specification's phases.
 7. Run verification and complete the DoD (§9).
 8. Dispatch a verifier sub-agent.
-9. Prepare PR-ready output and mark the PR ready. Do not merge to `main`; the owner merges.
+9. Prepare PR-ready output. The pull request is already marked ready for review, by the owner on
+  2026-12-05; leave it so. Do not merge to `main`; the owner merges.
 
 VERIFIER SUB-AGENT
 After your own DoD checklist is green, dispatch a fresh sub-agent:

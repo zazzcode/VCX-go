@@ -218,7 +218,7 @@ Order work so overlapping file ownership is serialized. When two tasks may touch
 
 ### Independent QA / Verification Agents
 
-One fresh-context verifier after the DoD, as §12 prescribes; two `service-reviewer` agents (one per axis of `pr-review`) read the PR before it is marked ready.
+One fresh-context verifier after the DoD, as §12 prescribes; two `service-reviewer` agents (one per axis of `pr-review`) read the PR before the lead reports the work done to the owner.
 
 ### Halt Conditions
 
