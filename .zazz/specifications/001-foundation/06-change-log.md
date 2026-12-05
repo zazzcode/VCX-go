@@ -59,6 +59,20 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 
 **Verification Impact.** No acceptance criterion changes. The work is no longer stopped by halt condition 1 or by §12's guard, and it proceeds from Phase 1 of [§8](04-execution-sequence.md#8-tdd-entry-point--prescriptive-execution-sequence).
 
+### 2026-12-05 — Phase 1 recorded: ADR-001's verified facts; the layout's two lines
+
+**Source.** Step 1's Phase 1, as [§8](04-execution-sequence.md#8-tdd-entry-point--prescriptive-execution-sequence) orders it, run on 2026-12-05 after the greenlight the entry above records: ADR-001's proof, which [AC1](03-criteria-and-tests.md#6-acceptance-criteria) carries and which the ADR's verified facts left to Step 1; one deliberate violation of each rule AC2 and AC1 name, on a scratch branch; and the tree as Phase 1 built it, read against the repository layout's section 1. The outputs are in the run log; nothing of either scratch run is committed.
+
+**Changed Sections.** [ADR-001](../../architecture/decisions/ADR-001-go-modules-one-per-service.md#verified-facts) (its verified facts); [§1. Shape](../../architecture/repository-layout.md#1-shape) of the repository layout (its lines for `tests/` and `tools/`); this entry.
+
+**Rationale.** AC1 asks for ADR-001's proof once, recorded "in the PR and under the ADR's verified facts", and the ADR's section said "None yet". AC2 asks for one recorded failing run of a deliberate violation. And the layout's status line makes Step 1 correct that page to the tree as built: Phase 1 put three files under `tests/` that its line did not name, and a package under `tools/`.
+
+**Summary.** ADR-001's verified facts hold what the proof measured: with `GOWORK=off`, each of two services built from its own directory carries the version of `jwt/v5` its own `go.mod` names, 5.2.2 and 5.4.0, a `go.work` beside them or not; with the workspace on, both carry 5.4.0, the pin of the one raised to its sibling's. The layout's line for `tests/` names the tests of the modules and the first lab's committed list beside `e2e/` and the snapshots; its line for `tools/` names `modules` beside the commands. ADR-001's status, its decision and its table are not touched. On the scratch branch each violation failed the tests; that run found three faults in the tests themselves, mended before this checkpoint: the gateway's imports of every generated package were refused, nothing of `net/http` was seen, and a `go.mod` the go command cannot parse failed without the command's line.
+
+**For the owner.** Nothing to decide. ADR-001's table still names `tools/each pins`, which this specification does not plan; the decision is the owner's, and the entry of 2026-12-04 records it.
+
+**Verification Impact.** AC1: every module builds and vets alone, and the proof is recorded under the ADR; AC2: the star holds over the committed tree, which holds no service yet, and each deliberate violation fails; AC3: `gofmt -l` prints nothing and `staticcheck` reports nothing in every module. No acceptance criterion changes.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

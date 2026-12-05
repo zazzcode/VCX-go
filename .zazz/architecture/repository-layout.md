@@ -35,8 +35,8 @@ VCX-go/
 ├── gql/                        the lead's: schema.graphql, go-only.graphql, go-only-routes.txt, the VCX-nestjs snapshots
 ├── catalog/                    catalog.json, catalog.schema.json
 ├── postman/                    one folder per service; vcx-nestjs/ (Step 3); local.postman_environment.json
-├── tests/                      e2e/, the expected-*.json snapshots
-├── tools/                      root module commands: start, each, scenario, audit, coverage, size, parity
+├── tests/                      the tests of the modules; e2e/, the expected-*.json snapshots, the first lab's committed list of fake data
+├── tools/                      root module commands: start, each, scenario, audit, coverage, size, parity; modules, which finds the repository's
 ├── docs/                       for readers of the lab
 ├── .zazz/  .agents/  .zcode/   planning, skills, agent definitions
 └── AGENTS.md  README.md  SECURITY.md  LICENSE
