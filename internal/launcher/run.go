@@ -193,8 +193,9 @@ func (r *Run) Material(name labtls.Name) (*labtls.Material, error) {
 // Stop ends the run. The processes are stopped in the reverse of the order they were started, each told to end and
 // waited for, as service-communication section 11 orders them; then what the run made in its directory is removed,
 // the engines' data and a person's files, and the directory itself when the run made it. The error joins what went
-// wrong: a process that had to be killed, with ErrKilled; one that ended before the stop, with ErrEnded; a directory
-// that would not go. A second call has nothing left to do.
+// wrong: a process that had to be killed, with ErrKilled; one that ended before the stop and whose own Stop was not
+// called, with ErrEnded, so that a caller which expected the end says so by calling it; a directory that would not
+// go. A second call has nothing left to do.
 func (r *Run) Stop(ctx context.Context) error {
 	var errs []error
 	for i := len(r.processes) - 1; i >= 0; i-- {

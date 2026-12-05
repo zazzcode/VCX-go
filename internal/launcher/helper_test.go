@@ -1,12 +1,16 @@
 package launcher
 
 import (
+	"crypto/sha256"
+	"crypto/tls"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"net"
 	"os"
 	"os/signal"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"syscall"
@@ -14,19 +18,24 @@ import (
 	"time"
 
 	"github.com/zazzcode/VCX-go/internal/labconfig"
+	"github.com/zazzcode/VCX-go/internal/labtls"
 )
 
-// TestMain is the tests' own main, and the stand-in of an engine. A test packs this executable into an archive of
-// its own as bin/mongod or bin/mysqld, and the launcher starts it as the engine; run under that name it acts as one,
-// by the arguments the launcher gave it, and refuses what the lab's rules refuse: a
+// TestMain is the tests' own main, and the stand-in of an engine and of a process of the lab. A test packs this
+// executable into an archive of its own as bin/mongod or bin/mysqld, and the launcher starts it as the engine; run
+// under that name it acts as one, by the arguments the launcher gave it, and refuses what the lab's rules refuse: a
 // listener anywhere but 127.0.0.1, a socket or a pid file outside its directory, and MySQL's X plugin left on, which
 // opens a second listener on every interface. VCX_TEST_ENGINE says how it behaves: absent, it listens; "die", it ends
-// at once; "hang", it never listens; "stubborn", it ignores SIGTERM. VCX_TEST_NOTES names a file where each stand-in
-// writes what happened to it, a line each.
+// at once; "hang", it never listens; "stubborn", it ignores SIGTERM. Copied under the name standin, it is a process
+// of the lab: it takes the launcher's pipe as a service does, and listens over TLS with what it was given, or refuses
+// to listen, as a service does, when the pipe does not carry what it needs; VCX_TEST_STANDIN "stubborn" makes it
+// ignore SIGTERM. VCX_TEST_NOTES names a file where each stand-in writes what happened to it, a line each.
 func TestMain(m *testing.M) {
 	switch filepath.Base(os.Args[0]) {
 	case "mongod", "mysqld":
 		os.Exit(standInEngine())
+	case "standin":
+		os.Exit(standInProcess())
 	}
 	os.Exit(m.Run())
 }
@@ -151,7 +160,8 @@ func noteAs(who, did, detail string) {
 	if who != filepath.Base(os.Args[0]) {
 		pid = 0 // the test's own process, writing for its source
 	}
-	_, _ = fmt.Fprintf(file, "%d %s %s %s pid=%d\n", time.Now().UnixNano(), who, did, detail, pid)
+	// A note is one line: an error joined of two names a line break of its own.
+	_, _ = fmt.Fprintf(file, "%d %s %s %s pid=%d\n", time.Now().UnixNano(), who, did, strings.ReplaceAll(detail, "\n", "; "), pid)
 }
 
 // An event is a line of a test's notes: when, which stand-in, what, and its pid (0 for the test's own source).
@@ -204,4 +214,86 @@ func self(t *testing.T) []byte {
 		t.Fatal(err)
 	}
 	return data
+}
+
+// standInProcess is a process of the lab a stand-in makes of itself: it takes the launcher's pipe as a service does,
+// and, given what it needs, listens over mutual TLS on the loopback with its own certificate. It notes what it was
+// given, each certificate by a fingerprint and never a key: its name, its address, its certificate, the authority's,
+// and its own settings. VCX_TEST_EXIT "now" makes it end at once once it has read the pipe.
+func standInProcess() int {
+	values, err := labconfig.Pipe()
+	if err == nil {
+		_, err = labconfig.Load(values)
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "refused:", err)
+		noteAs("standin", "refused", err.Error())
+		return 3
+	}
+	material, err := labtls.FromLauncher([]byte(values[labconfig.CertificateVar]), []byte(values[labconfig.KeyVar]), []byte(values[labconfig.AuthorityVar]))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "refused:", err)
+		noteAs("standin", "refused", err.Error())
+		return 4
+	}
+	if values["VCX_TEST_EXIT"] == "now" {
+		noteAs("standin", "exited", string(material.Name))
+		return 7
+	}
+	var own []string
+	for name, value := range values {
+		if !strings.HasPrefix(name, "TLS_") && name != labconfig.JWTSecretVar && name != labconfig.InternalTokenVar && !strings.HasPrefix(name, "VCX_TEST_") {
+			own = append(own, name+"="+value)
+		}
+	}
+	sort.Strings(own)
+	plain, err := net.Listen("tcp", net.JoinHostPort(labconfig.Loopback, "0"))
+	if err != nil {
+		noteAs("standin", "refused", err.Error())
+		return 2
+	}
+	defer plain.Close()
+	listener := tls.NewListener(plain, labtls.ServerConfig(material))
+	noteAs("standin", "listening", string(material.Name)+" on "+listener.Addr().String()+" as "+printOf(material.Certificate.Raw)+
+		" under "+printOf(material.Authority.Raw)+" with "+strings.Join(own, ","))
+	go func() {
+		for {
+			conn, err := listener.Accept()
+			if err != nil {
+				return
+			}
+			_, _ = conn.Write([]byte("a stand-in for a process of the lab\n"))
+			conn.Close()
+		}
+	}()
+	standInEnds(os.Getenv("VCX_TEST_STANDIN") == "stubborn")
+	return 0
+}
+
+// printOf is a certificate's fingerprint: the first of the hex of its SHA-256, to tell one certificate from another.
+func printOf(der []byte) string {
+	sum := sha256.Sum256(der)
+	return hex.EncodeToString(sum[:])[:16]
+}
+
+// processOf copies this executable under the name a stand-in process is run by, and answers its command.
+func processOf(t *testing.T) []string {
+	t.Helper()
+	target := filepath.Join(t.TempDir(), "standin")
+	if err := os.WriteFile(target, self(t), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return []string{target}
+}
+
+// soon fails unless what holds is so within a count of tries: a stand-in's note comes from another process.
+func soon(t *testing.T, what string, holds func() bool) {
+	t.Helper()
+	for try := 0; try < 200; try++ {
+		if holds() {
+			return
+		}
+		time.Sleep(25 * time.Millisecond)
+	}
+	t.Fatalf("%s was not so in 5 seconds", what)
 }
