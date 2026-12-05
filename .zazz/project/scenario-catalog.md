@@ -308,7 +308,7 @@ VCX-go's `catalog.schema.json` is VCX-nestjs's with five fields added (proposal 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `owasp.top10_2025` | `"A01"` … `"A10"` | The 2025 category, beside `top10` (2021) and `api` |
-| `span` | one of `fn`, `svc`, `store`, `rpc`, `set`, `logic`, `direct` | How far the flaw's flow runs |
+| `span` | an array of one or two of `fn`, `svc`, `store`, `rpc`, `set`, `logic`, `direct`; `direct` only beside another | How far the flaw's flow runs |
 | `labs` | array of `"vcx-nestjs"`, `"vcx-go"` | The labs that carry the ID |
 | `formerly` | an ID | The retired ID whose operation this entry took (`SHARED-002`) |
 | `status` | adds `"not-ported"`, with a required `reason` | A retired ID |
@@ -321,7 +321,7 @@ VCX-go's `catalog.schema.json` is VCX-nestjs's with five fields added (proposal 
   "scanner": "SAST",
   "cwe": "CWE-807",
   "owasp": { "top10": "A01", "top10_2025": "A06", "api": "API8" },
-  "span": "svc",
+  "span": ["svc"],
   "labs": ["vcx-go"],
   "service": "gateway",
   "surface": "rest",

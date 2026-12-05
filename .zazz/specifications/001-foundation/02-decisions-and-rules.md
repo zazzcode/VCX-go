@@ -18,6 +18,7 @@
   - [D-11 — Ground truth tools in Go](#d-11--ground-truth-tools-in-go)
   - [D-12 — The companion change to VCX-nestjs](#d-12--the-companion-change-to-vcx-nestjs)
   - [D-13 — The planned commands](#d-13--the-planned-commands)
+  - [D-14 — The skeleton sits where the port map puts it](#d-14--the-skeleton-sits-where-the-port-map-puts-it)
 - [5. Agent Implementation Rules](#5-agent-implementation-rules)
   - [Team Integration](#team-integration)
   - [Command Working Directory](#command-working-directory)
@@ -36,9 +37,9 @@ Each decision answers "why this over the obvious alternative?"
 
 ### D-1 — Modules per ADR-001
 
-**Decision.** One module per service, per shared library, `proto/` and the root; every check per module with `GOWORK=off`; local modules by `replace`; each service's `main` in `<service>/cmd/<service>/`; no `go.work` committed; every `go.mod` says `go 1.27` with no `toolchain` line — or as the owner's answer to A1 changes it.
+**Decision.** One module per service, per shared library, `proto/` and the root; every check per module with `GOWORK=off`; local modules by `replace`; each service's `main` in `<service>/cmd/<service>/`; no `go.work` committed; every `go.mod` says `go 1.27` with no `toolchain` line. [OQ-1](05-completion-and-prompt.md#10-open-questions) is resolved: the owner approved A1's default on 2026-12-04, and nothing of the decision changes for it.
 
-**Why.** A workspace computes one build list and would raise the pins of section 6 to their siblings' versions; a root `cmd/` does the same through the root `go.mod` (ambiguities note, A1).
+**Why.** A workspace computes one build list and would raise the pins of section 6 to their siblings' versions; a root `cmd/` does the same through the root `go.mod` (ambiguities note, A1; [ADR-001](../../architecture/decisions/ADR-001-go-modules-one-per-service.md), decided 2026-12-04).
 
 ### D-2 — Tools in the root module, gqlgen in the gateway
 
@@ -72,7 +73,7 @@ Each decision answers "why this over the obvious alternative?"
 
 ### D-7 — Hardened call helpers
 
-**Decision.** `graphCall` and `restCall` both use the allowlist and the request's context in Step 1.
+**Decision.** `graphCall` and `restCall` both use the allowlist and the request's context in Step 1. They are `GraphCall` in `gateway/clients/graph_call.go` and `RestCall` in `gateway/clients/rest_call.go`, exported because `graph` and `rest` call them, as the port map names them ([D-14](#d-14--the-skeleton-sits-where-the-port-map-puts-it)).
 
 **Why.** Step 2d turns them into the gateway specification's helpers; the baseline must be safe.
 
@@ -84,7 +85,7 @@ Each decision answers "why this over the obvious alternative?"
 
 ### D-9 — Authority and secrets handed on a pipe
 
-**Decision.** Certificates per service-communication §4; each child receives its certificate, key, the authority, `JWT_SECRET` and `INTERNAL_SERVICE_TOKEN` on a pipe; nothing written except what A3's answer allows.
+**Decision.** Certificates per service-communication §4; each child receives its certificate, key, the authority, `JWT_SECRET` and `INTERNAL_SERVICE_TOKEN` on a pipe. The only files a run writes are the three [OQ-2](05-completion-and-prompt.md#10-open-questions) lets it, as the owner approved them on 2026-12-04: the authority's certificate and the `tool` certificate with its key, fake and made for the run, in `<tmp>/vcx-run-<pid>/tls/`, printed to the person and removed at stop. Every service's key and both secrets stay in memory.
 
 **Why.** Files would outlive a crash; environment variables leak into child processes and logs.
 
@@ -96,9 +97,9 @@ Each decision answers "why this over the obvious alternative?"
 
 ### D-11 — Ground truth tools in Go
 
-**Decision.** `tools/` holds `scenario` (`check`, `update`), `audit` (`check`, `update`, `lab`), `coverage`, `size`, `parity` (`check`, `snapshot`), `each`, `start`.
+**Decision.** `tools/` holds `scenario` (`check`, `update`), `audit` (`check`, `update`, `lab`), `coverage`, `size`, `parity` (`check`, `snapshot`), `each`, `start`. Two rules of these tools are written here so that no later step has to add them. `audit update` adds advisories freely and lets one go only by name, `--retire <id>`: when an advisory the snapshot holds is gone and was not named, it exits 1 ([ADR-013](../../architecture/decisions/ADR-013-vulnerable-pins-and-govulncheck-snapshot.md); 004's AC4 is proven with it). `coverage check` asks the two questions of the project plan's SC4 and SC7, whether every category of OWASP 2025, 2021 and the API list has a scenario or a pin and whether four modules are vulnerable in one service and patched in another ([ADR-008](../../architecture/decisions/ADR-008-owasp-dual-mapping.md), [ADR-013](../../architecture/decisions/ADR-013-vulnerable-pins-and-govulncheck-snapshot.md)); over the three retired entries it exits 1, and must.
 
-**Why.** VCX-nestjs's `scripts/` did this in TypeScript; this repository has one toolchain.
+**Why.** VCX-nestjs's `scripts/` did this in TypeScript; this repository has one toolchain. Step 4 cannot add to `tools/`, since its scope is `go.mod` lines and the snapshot, and its AC3 and AC4 are proven by these two rules.
 
 ### D-12 — The companion change to VCX-nestjs
 
@@ -122,13 +123,19 @@ Each decision answers "why this over the obvious alternative?"
 | Generate protos | `go tool buf generate` from `proto/`, in the form Step 1 finds works |
 | Generate the gateway's code | `cd gateway && GOWORK=off go tool gqlgen generate` |
 | Ground truth | `go tool scenario check`, `go tool scenario update` |
-| The audit | `go tool audit check`, `go tool audit update`, `go tool audit lab` |
-| Coverage, size, parity | `go tool coverage check`, `go tool size check`, `go tool parity check` |
+| The audit | `go tool audit check`, `go tool audit update` (`--retire <id>` lets an advisory go: D-11), `go tool audit lab` |
+| Coverage, size, parity | `go tool coverage check` (exits 1 until Steps 2 and 4 have filled the catalogue: D-11), `go tool size check`, `go tool parity check` |
 | Refresh the VCX-nestjs snapshots | `go tool parity snapshot` |
 | API collections | Newman through `npx`, by a script under `tools/` named in Step 1 |
 | A person's gRPC call | `go tool grpcurl -cacert … -cert … -key … 127.0.0.1:3101 list` |
 
 **Why.** Naming them before they exist lets every later draft refer to one set; writing them into `AGENTS.md` before they run would break invariant 6.
+
+### D-14 — The skeleton sits where the port map puts it
+
+**Decision.** For everything Step 1 writes that a row of the port map names, the package, the file and the function are the map's. That covers the pattern handlers (`accounts/internal/api/users.go` holds `(*Server).CurrentUser` and `(*Server).GetUser`; `trading/internal/api/markets.go` holds `(*Server).ListMarkets`), each service's `internal/server/server.go` and its `New`, the two call helpers (`GraphCall` in `gateway/clients/graph_call.go`, `RestCall` in `rest_call.go`), the hardened settings (`strictSettings` in `gateway/server/graphql_strict.go`, `strictServer` in `server_strict.go`), a resolver's code in its domain file and never in gqlgen's (`(*Resolver).me` in `gateway/graph/accounts.go`), and nine files of the shared modules: `internal/labconfig/config.go` with `Load`; `internal/labtls/load.go` with `FromLauncher` and `server.go` with `ServerConfig`; `internal/labnet/client.go` with `Guarded` and `dialer.go` with `control`; `internal/rpcauth/recover.go` with `Recover`, `caller.go` with `CallerName`, `internal.go` with `InternalToken` and `token.go` with `(*Verifier).Verify`. Where the map is silent, the implementor names, inside the nearest package the map lists and neutral. A name that cannot be used is changed by updating its row in the same commit, as the map's [README §2](../../project/port-map/README.md#2-how-to-read-a-row) provides, and is recorded in §13; a change of span stops for the owner.
+
+**Why.** The map is where each Step 2 builder starts, and since 2026-12-04 a twin's code goes in files of its own (the owner, so that training and remediation are in different files). A Step 1 file that held a counterpart where the map puts a twin would make a builder move it before writing one line of its service, and in `internal/` no builder may write at all, so the nine shared files could be set right only by the lead. The alternative, a skeleton laid out by the implementor's judgment and re-filed in Step 2, would have four builders start by moving what Step 1 had placed.
 
 ---
 
@@ -170,13 +177,14 @@ Hard constraints:
 - Approved review shape in §3.
 - Invariants in §2.
 - Public contracts / user-visible behavior: VCX-nestjs's client schema and routes (parity); the catalogue schema; the ports.
+- The port map's placement of what Step 1 writes: its package, file and function ([D-14](#d-14--the-skeleton-sits-where-the-port-map-puts-it)).
 - Conventions in §1.d.
 - Acceptance criteria in §6.
 - Halt conditions below.
 
 Adaptive guidance:
 
-- helper names, file names inside a package, test organization
+- helper names and file names inside a package, where the port map names neither (D-14)
 - exact syntax, skeleton bodies
 - internal implementation mechanics
 
@@ -210,7 +218,7 @@ Order work so overlapping file ownership is serialized. When two tasks may touch
 
 ### Independent QA / Verification Agents
 
-One fresh-context verifier after the DoD, as §12 prescribes; two `service-reviewer` agents (one per axis of `pr-review`) read the PR before it is marked ready.
+One fresh-context verifier after the DoD, as §12 prescribes; two `service-reviewer` agents (one per axis of `pr-review`) read the PR before the lead reports the work done to the owner.
 
 ### Halt Conditions
 
@@ -228,3 +236,4 @@ The Lead Agent or assigned Contributor Agent must stop and surface to the Delive
 10. The generator pair needs a grpc-go newer than any the lab could pin.
 11. Parity cannot be green without editing `gql/schema.graphql` by hand.
 12. An ADR would have to change.
+13. A name [D-14](#d-14--the-skeleton-sits-where-the-port-map-puts-it) binds cannot be used, and no update of its row that keeps its span, its service and the rule that no file holds both sides of a scenario can free it.

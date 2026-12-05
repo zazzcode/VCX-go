@@ -18,12 +18,14 @@ Read this specification end to end first.
 - [`api-design.md`](../../architecture/api-design.md) — §4–§7: the one schema, errors, parity, Go-only operations.
 - [`repository-layout.md`](../../architecture/repository-layout.md) — all.
 - [`testing-strategy.md`](../../architecture/testing-strategy.md) — all.
-- ADRs [001](../../architecture/decisions/ADR-001-go-modules-one-per-service.md), [003](../../architecture/decisions/ADR-003-grpc-over-mutual-tls-inside.md), [004](../../architecture/decisions/ADR-004-one-schema-in-the-gateway.md), [005](../../architecture/decisions/ADR-005-ephemeral-stores-and-the-go-launcher.md), [009](../../architecture/decisions/ADR-009-go-only-operations-outside-parity.md), [013](../../architecture/decisions/ADR-013-vulnerable-pins-and-govulncheck-snapshot.md), [014](../../architecture/decisions/ADR-014-one-http-idiom.md).
+- ADRs [001](../../architecture/decisions/ADR-001-go-modules-one-per-service.md) (its rules and its verified facts), [003](../../architecture/decisions/ADR-003-grpc-over-mutual-tls-inside.md), [004](../../architecture/decisions/ADR-004-one-schema-in-the-gateway.md), [005](../../architecture/decisions/ADR-005-ephemeral-stores-and-the-go-launcher.md), [006](../../architecture/decisions/ADR-006-scanners-semgrep-ce-and-zazzles.md) (the span values), [008](../../architecture/decisions/ADR-008-owasp-dual-mapping.md) (the catalogue's five new fields), [009](../../architecture/decisions/ADR-009-go-only-operations-outside-parity.md), [013](../../architecture/decisions/ADR-013-vulnerable-pins-and-govulncheck-snapshot.md) (the snapshot and its retire rule), [014](../../architecture/decisions/ADR-014-one-http-idiom.md).
+- [`scenario-catalog.md`](../../project/scenario-catalog.md) — §4 (the retired IDs), §7 (the catalogue entry).
 - The four [service specifications](../../project/services/README.md) — §1–§6, for the RPC names the skeletons and stubs carry.
 
 ### 1.c Prior Specifications In This Delivery Effort
 
-- [`000-plan-and-port-map.md`](../../specifications/000-plan-and-port-map/README.md) — §4, §13; and the port map it produced.
+- [`000-plan-and-port-map.md`](../../specifications/000-plan-and-port-map/README.md) — [§4](../../specifications/000-plan-and-port-map/02-decisions-and-rules.md#4-decisions) (D-3: where the map names its paths, and a twin's files of their own) and [§13](../../specifications/000-plan-and-port-map/06-change-log.md#13-implementation-and-review-change-log) (the owner's decisions of 2026-12-04).
+- The port map it produced, as re-filed on 2026-12-04: its [README §2](../../project/port-map/README.md#2-how-to-read-a-row), how to read a row and the rule that a twin's code is in files of its own, and each map's §1, the packages. [D-14](02-decisions-and-rules.md#d-14--the-skeleton-sits-where-the-port-map-puts-it) makes binding on Step 1 what their rows name of what it writes.
 
 ### 1.d Standards
 
@@ -39,7 +41,7 @@ None adopted: this repository has no `.zazz/standards/` and no `index.yaml`. The
 
 ### 1.e Existing Code References
 
-- No Go code exists before this step. VCX-nestjs, read and never written: its `libs/lab-data` (the fake data), its `scripts/` (what the ground-truth tools do), its gateway routes and built schemas (the snapshots), its `001-foundation` specification and change log (what worked and what was corrected).
+- No Go code exists before this step. VCX-nestjs, read and never written (`main` at `fbf436a` on 2026-12-04, the commit Step 0 checked against): its `libs/lab-data` (the fake data), its `scripts/` (what the ground-truth tools do), its gateway routes and built schemas (the snapshots), its `catalog/catalog.schema.json` (the schema `catalog/` starts from), its `001-foundation` specification and change log (what worked and what was corrected).
 
 ### 1.f Project Orientation
 
@@ -54,7 +56,7 @@ These are load-bearing and must hold verbatim. Restate them in the PR body.
 
 ### INVARIANT 1 — No scenario
 
-No marker, no vulnerable line, no catalogue entry but the three retired ones. A setting a later scenario changes (reflection, recovery, timeouts, message limits) is written here in its hardened value.
+No marker, no vulnerable line, no catalogue entry but the three retired ones. A setting a later scenario changes (reflection, recovery, timeouts, message limits) is written here in its hardened value. Step 1 writes no twin, and nothing it writes takes the place the port map gives a twin: what it writes sits where the map puts the safe side, under the names the map gives it ([D-14](02-decisions-and-rules.md#d-14--the-skeleton-sits-where-the-port-map-puts-it)).
 
 ### INVARIANT 2 — Safety rails stay
 
@@ -98,21 +100,26 @@ Every file modification lives under the paths of the table below. If implementat
 
 | Path | New / Modified | Reason |
 | --- | --- | --- |
+| `.zazz/specifications/001-foundation/`, and its row in `.zazz/specifications/README.md` | Modified | This specification's revision, the first commit of the branch; then, in place, each contract change the work makes, recorded in §13 |
 | `go.mod`, `go.sum`, `tools/`, `tests/` | New | Root module: the `tool` directives, the lab's tools, repository tests |
-| `internal/{labdata,labconfig,labtls,rpcauth,labnet,labtest,launcher}/` | New | Shared modules, each with `go.mod` and unit tests |
+| `internal/{labdata,labconfig,labtls,rpcauth,labnet,labtest,launcher}/` | New | Shared modules, each with `go.mod` and unit tests; where the port map names them ([D-14](02-decisions-and-rules.md#d-14--the-skeleton-sits-where-the-port-map-puts-it)) |
 | `proto/` | New | `go.mod`, `buf.yaml`, `buf.gen.yaml`, `common/v1/`, a skeleton per service, generated code |
-| `accounts/`, `trading/`, `notifications/` | New | `go.mod`, `cmd/<service>/main.go`, server, store, seed, pattern RPC, `test/` |
-| `gateway/` | New | `go.mod`, `cmd/gateway/main.go`, gqlgen config and output, clients, call helpers, every operation as a stub, `test/` |
+| `accounts/`, `trading/`, `notifications/` | New | `go.mod`, `cmd/<service>/main.go`, server, store, seed, pattern RPC, `test/`, in the packages each service's map names (D-14) |
+| `gateway/` | New | `go.mod`, `cmd/gateway/main.go`, gqlgen config and output, clients, call helpers, every operation as a stub, `test/`, in the packages its map names (D-14) |
 | `gql/` | New | Schema, Go-only lists, VCX-nestjs snapshots |
-| `catalog/` | New | Schema with the five new fields; three retired entries |
+| `catalog/` | New | Schema with the five new fields, as [ADR-008](../../architecture/decisions/ADR-008-owasp-dual-mapping.md) and the catalogue's §7 have agreed on them since OQ-5 was answered: `span` an array of one or two, `labs` the repositories' names; three retired entries |
 | `postman/` | New | Environment; an empty collection per service folder |
 | `.github/workflows/ci.yml` | New | CI |
 | `docs/setup-and-testing.md`, `README.md`, `AGENTS.md` "Repository commands", `SECURITY.md` | New / Modified | Commands, each run before it was written |
-| `.zazz/architecture/repository-layout.md` §3 | Modified | Versions, the generator pair, engine sizes and start times, with the date |
+| `.zazz/architecture/repository-layout.md` | Modified | §3: versions, the generator pair, engine sizes and start times, with the date. §1 and §5: the tree as built and the commands, which the page's status line and its §5 assign to Step 1 |
+| `.zazz/architecture/service-communication.md`, and any other page under `.zazz/architecture/` that running the lab proves wrong | Modified, each correction recorded in §13 | What Step 1 proves untrue; the page's status line assigns it the correction. Known before any code is written: its §6 names the internal token `INTERNAL_TOKEN`, where the first lab's variable is `INTERNAL_SERVICE_TOKEN`; its §4 said A3 was open until pull request #4 corrected it, on 2026-12-05. A decision record's facts may be corrected, never its decision (halt condition 12) |
+| `.zazz/architecture/decisions/ADR-008-owasp-dual-mapping.md` (its status line and the table of the five fields), `.zazz/project/scenario-catalog.md` §7 | Modified, by the owner's answer to [OQ-5](05-completion-and-prompt.md#10-open-questions), before any code | The two definitions made one: `span` an array of one or two, `direct` only beside another; `labs` `vcx-nestjs` and `vcx-go`. The owner's clarification of the ADR's table in answering OQ-5, with the status line that records it; not a change Step 1 makes to a decision (halt condition 12); [§13](06-change-log.md#13-implementation-and-review-change-log) records it |
+| `.zazz/project/port-map/{accounts,trading,notifications,gateway}.md` | Modified, a row at a time | Only where a row names, for something Step 1 writes, a package, file or function that cannot be used: the row is updated in the same commit, as the map's README §2 provides (D-14) |
 
 ### Out Of Scope
 
 - Any scenario; any safe operation beyond each service's pattern RPC.
 - Any pin.
 - Anything that only matters for an application that stays up.
+- A port map row's service, operation, counterpart or span. D-14 lets a name that cannot be used be changed in its row; a change of span stops for the owner.
 - Editing VCX-nestjs, except the companion PR of D-12.

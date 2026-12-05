@@ -7,18 +7,18 @@
 **Project Owner:** @zazzcode
 **Deliverable Owner:** @zazzcode
 **Delivery topology:** single-deliverable branch
-**Review artifact:** one PR for this specification
+**Review artifact:** one PR for this specification and its implementation ([#3](https://github.com/zazzcode/VCX-go/pull/3)), opened as a draft from the specification's first commit, marked ready for review by the owner on 2026-12-05 and approved by them there the same day, in [the comment the Greenlight line names](https://github.com/zazzcode/VCX-go/pull/3#issuecomment-7439299703)
 **Approved review shape:** one PR
 **Decomposition rationale:** one PR, because nothing in it can be reviewed on its own: a shared module is only proven by the service that uses it, a service only by the gateway that calls it, the launcher only by the four processes it starts. The PR body groups the diff by area so each area can be reviewed separately. Rejected: sibling PRs per module, a stack
 **Integration branch:** `main` (confirmed: VCX-go's only long-lived branch)
 **Merge policy:** PR review required — agents commit/push feature branches only; the owner merges
-**Drafted:** 2026-12-03, on `phase-0-plan-and-port-map`. Revised as the first commit of `phase-1-foundation`, against the merged Step 0 and the owner's answers to the ambiguities note; approved there.
+**Drafted:** 2026-12-03, on `phase-0-plan-and-port-map`. Revised 2026-12-04 as the first commit of `phase-1-foundation`, against `main` at `f415f90`: the merged Step 0 with its follow-up, the port map as it was re-filed that day, and the owner's answers of that day to the ambiguities note. [§13](06-change-log.md#13-implementation-and-review-change-log) says what the revision changed and why. Revised again on 2026-12-05, for the owner's answer to OQ-5, with `main` at `2e95588` merged into the branch.
 **Shared run log:** `.zazz/ephemeral/001-foundation-run-log.md` (local only, ignored by Git) (Foundation section).
 **Execution tracking:** local run log only. `AGENTS.md` records that the repository has no work tracker
 **Implementation coordination:** Lead Agent working alone; the four services are Step 2, one builder each, after this PR lands
 **Companion skills for implementation:** `spec-driven`, `pr-builder`, `doc-check`
 
-**Greenlight.** Drafted with the plan on `phase-0-plan-and-port-map`, awaiting greenlight. Approval of the revised specification in the `phase-1-foundation` PR is the greenlight to implement.
+**Greenlight.** Given, in the pull request. On 2026-12-05 the owner answered [OQ-5](05-completion-and-prompt.md#10-open-questions) and marked the pull request ready for review; at 14:06:49 UTC the same day they wrote "Approved" on [#3](https://github.com/zazzcode/VCX-go/pull/3#issuecomment-7439299703): a comment by `zazzcode`, id 7439299703, not a review, asking for no change, on the revision at `bf9eff2`. That is the word this specification waited for: the revision is approved to implement as it stands, and no code was written before it. [§13](06-change-log.md#13-implementation-and-review-change-log)'s last entry is the record.
 
 ---
 
