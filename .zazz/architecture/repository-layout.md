@@ -78,9 +78,10 @@ The machine has Go 1.27.3 and nothing else of the toolchain on 2026-12-03. Every
 | Validation | `buf.build/go/protovalidate` | Step 1: the protos' rules are `buf.build/bufbuild/protovalidate`, locked in `proto/buf.lock`; the options package the generated code imports is `v1.36.12-20261204210525-474a40234d2e.2`. The validator itself is first required by a service (Step 2) |
 | GraphQL | `github.com/99designs/gqlgen` | Step 1 |
 | JWT | `github.com/golang-jwt/jwt/v5` (and `v4` in `accounts`, a pin) | `internal/rpcauth` requires v5.4.0 (Step 1), the current release on 2026-12-05; Step 4 lowers it to the oldest a service pins, in its own scope (A10); `v4` in Step 4 |
-| MongoDB | `go.mongodb.org/mongo-driver/v2` | Step 1 / Step 4 |
-| MySQL | `github.com/go-sql-driver/mysql`, `gorm.io/gorm`, `gorm.io/driver/mysql` | Step 1 |
+| MongoDB | `go.mongodb.org/mongo-driver/v2`; the engine, from MongoDB's download service | the driver: Step 1 / Step 4; the engine 8.2.6, four archives pinned by SHA-256 in `internal/launcher` (Step 1), recorded below |
+| MySQL | `github.com/go-sql-driver/mysql`, `gorm.io/gorm`, `gorm.io/driver/mysql`; the engine, from Oracle's download service | the drivers: Step 1; the engine 8.4.9, four archives pinned likewise (Step 1), recorded below |
 | SQLite | `modernc.org/sqlite` | Step 1 |
+| xz | `github.com/ulikunitz/xz` | v0.5.18 (Step 1), the current release on the module proxy on 2026-12-05: `internal/launcher` requires it to read MySQL's archives for Linux, which are xz alone |
 | Expressions | `github.com/expr-lang/expr` (`notifications`) | Step 2c / Step 4 |
 | Backtracking regex | `github.com/dlclark/regexp2` (`accounts`, `RE-001`) | Step 2a |
 | Lint | `go vet`; `staticcheck` (`honnef.co/go/tools/cmd/staticcheck`) | `honnef.co/go/tools` v0.8.2, which prints `staticcheck 2026.2.2` (Step 1) |
@@ -94,6 +95,26 @@ The machine has Go 1.27.3 and nothing else of the toolchain on 2026-12-03. Every
 - **The generator pair** is `protoc-gen-go` v1.36.12 and `protoc-gen-go-grpc` v1.6.2, the root module's tools; `buf` stays at v1.74.0, the newest whose requirement of `google.golang.org/protobuf` is a release. Beside it the root module holds three requirements below the newest release of each, `go.lsp.dev/jsonrpc2` v0.10.0, `go.lsp.dev/protocol` v0.12.0 and `go.lsp.dev/uri` v0.3.0, because they are what `buf` v1.74.0's own `go.mod` requires and `go tool buf` does not build with v1.0.x: a tool's requirement, which no service imports and on which `govulncheck` lists no advisory, and not a pin. The code the pair generates says it needs grpc-go v1.64.0 or later; it builds with grpc-go v1.79.3, the version [ADR-013](decisions/ADR-013-vulnerable-pins-and-govulncheck-snapshot.md)'s table names for its pin, and with v1.64.0. `proto/` itself requires grpc-go at its current version: at v1.79.3, `govulncheck` lists on that module advisories besides the toolchain's own, whichever version of `x/net` it holds, two of them in grpc-go itself and reached by the code, and a shared module at that version would put them in a baseline that is to hold only what the lab chose; how many, and in which module graph, [001-foundation's change log](../specifications/001-foundation/06-change-log.md) records. A service cannot therefore pin grpc-go below `proto/`'s requirement; that is for the owner and Step 4 (004's D-2 and D-3).
 - **The commands run from the root**: `go tool buf lint proto` and `go tool buf generate --template proto/buf.gen.yaml proto`. The second leaves a fresh clone unchanged; its plugins are the two scripts in `proto/bin`, each a call of a root tool. The first is STANDARD but for four rules whose shape the names of [service-communication section 5](service-communication.md#5-the-protos) do not take; `proto/buf.yaml` says which.
 - **`govulncheck`** on `proto/` and `internal/rpcauth`, the two modules with a requirement from outside, lists one advisory, the toolchain's own: GO-2026-6859 in `net/http` of `go1.27.3`, fixed in `go1.27.4`.
+
+**The two engines, recorded by Step 1 on 2026-12-05.** [AC13](../specifications/001-foundation/03-criteria-and-tests.md#6-acceptance-criteria) of the foundation's specification asks their size and warm-start time here. Each engine is fetched once per machine into the engines' cache, the directory `VCX_ENGINE_CACHE` names or `VCX-go/engines` under the user's cache directory (`~/Library/Caches` on macOS, `$XDG_CACHE_HOME` or `~/.cache` on Linux); checked against the SHA-256 pinned for its platform in `internal/launcher/engine.go`, the archive's and its executable's; and started by `internal/launcher` into a fresh directory of the run, MongoDB by `--dbpath` and MySQL by `mysqld --initialize-insecure` and `--datadir`, each on `127.0.0.1` at a port nothing holds. A platform with no pin is refused by name.
+
+| Engine | Version | The four archives pinned | The archive's SHA-256 comes from | The executable's SHA-256 comes from |
+| --- | --- | --- | --- | --- |
+| MongoDB | 8.2.6 | `osx/mongodb-macos-{arm64,x86_64}-8.2.6.tgz`; `linux/mongodb-linux-{x86_64,aarch64}-ubuntu2204-8.2.6.tgz` | the publisher's own, in `downloads.mongodb.org/full.json`; equal to the one computed here, twice | computed here, from the archive so verified |
+| MySQL | 8.4.9 | `mysql-8.4.9-macos15-{arm64,x86_64}.tar.gz`; `mysql-8.4.9-linux-glibc2.17-x86_64-minimal.tar.xz`; `mysql-8.4.9-linux-glibc2.28-aarch64.tar.xz` | computed here, and cross-checked against the publisher's MD5, the one digest Oracle publishes; equal, twice | computed here, from the archive so verified |
+
+No publisher publishes the digest of an executable, so the eight of the second kind had nothing to be cross-checked against. MongoDB serves no archive for Linux in general after 4.1.6, so Linux is pinned to its builds for Ubuntu 22.04. The archives for Linux are 76,245,672 bytes (MySQL, amd64, the minimal build) and 821,007,868 bytes (MySQL, arm64), and 120,484,172 and 128,546,607 bytes (MongoDB, arm64 and amd64).
+
+Sizes and times on darwin/arm64, measured on 2026-12-05 by the launcher's test of the real engines, `TestThePublishersEnginesAreFetchedStartedAndStopped` with `LAUNCHER_RECORD` naming a file:
+
+| Measure, darwin/arm64 | MongoDB 8.2.6 | MySQL 8.4.9 |
+| --- | --- | --- |
+| The archive a machine downloads once | 80,294,832 bytes | 167,810,884 bytes |
+| On disk after the fetch | 14 files, 256,642,972 bytes | 281 files and 34 symbolic links, 668,950,737 bytes |
+| The first fetch on the machine | 2.019 seconds | 3.788 seconds |
+| The run's data while the engines run | 24 files, 209,814,036 bytes | 164 files, 149,920,123 bytes |
+
+With the cache warm, both engines listen 1.76 seconds after the start and are stopped in 1.06 seconds; in three other runs the start took 1.77 to 1.86 seconds, and at the machine's first start 3.38 seconds. NFR-7 gives the whole lab under 60 seconds once the binaries are cached.
 
 ## 4. Conventions
 
