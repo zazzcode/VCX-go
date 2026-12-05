@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package vcx.trading.v1;
+
+option go_package = "github.com/zazzcode/VCX-go/proto/trading/v1;tradingv1";
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "common/v1/decimal.proto";
+
+// Market is one asset against another, and where its price last was.
+message Market {
+  string symbol = 1;
+  string base_asset = 2;
+  string quote_asset = 3;
+  // The price of one base asset in the quote asset, where the last tick left it.
+  vcx.common.v1.Decimal reference_price = 4;
+  // When the last tick came; absent when none did.
+  google.protobuf.Timestamp ticked_at = 5;
+}
+
+// Trading is the service of the markets, the wallets and the orders.
+service Trading {
+  // ListMarkets is every market, or those whose symbol matches the pattern asked for.
+  rpc ListMarkets(ListMarketsRequest) returns (ListMarketsResponse);
+}
+
+message ListMarketsRequest {
+  // A symbol, as "BTC-USD", or a pattern with `%` for any run of characters; empty for every market.
+  string symbol = 1 [(buf.validate.field).string.max_len = 32];
+}
+
+message ListMarketsResponse {
+  repeated Market markets = 1;
+}

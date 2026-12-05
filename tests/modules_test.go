@@ -14,9 +14,26 @@ import (
 	"github.com/zazzcode/VCX-go/tools/modules"
 )
 
-// canonical is a version as the go command writes a requirement: a release, with a pre-release or build metadata, or a
-// pseudo-version. It is what an exact requirement is: never a range, a branch or a moving name.
-var canonical = regexp.MustCompile(`^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-\d{14}-[0-9a-f]{12}|-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$`)
+// canonical is a version as the go command writes a requirement: a release, with a pre-release, of which a pseudo-version
+// is one, or with build metadata. It is what an exact requirement is: never a range, a branch or a moving name, and never
+// a version with a part missing.
+var canonical = regexp.MustCompile(`^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$`)
+
+func TestCanonicalVersions(t *testing.T) {
+	// What an exact requirement looks like, and what does not: each form the go command writes once, and each way of
+	// naming a moving version.
+	for _, v := range []string{"v1.36.12", "v1.36.12-20261204210525-474a40234d2e.2", "v0.0.0-20260817212433-ac3dfec99bb1",
+		"v1.85.1-0.20260101000000-abcdef123456", "v1.2.3-rc.0.20260101000000-abcdef123456", "v1.2.3-beta.1", "v1.2.3-beta.1+build.5"} {
+		if !canonical.MatchString(v) {
+			t.Errorf("%q is an exact version, and is refused", v)
+		}
+	}
+	for _, v := range []string{"", "v2", "v1.2", "v1.02.3", "v1.2.3.4", "1.2.3", "master", "latest", "v1.2.3+", "v1.2.3+"} {
+		if canonical.MatchString(v) {
+			t.Errorf("%q is not an exact version, and is accepted", v)
+		}
+	}
+}
 
 // A moduleOf is one of the repository's modules with its go.mod file read.
 type moduleOf struct {
