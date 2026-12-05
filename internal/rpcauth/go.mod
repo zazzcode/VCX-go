@@ -3,7 +3,7 @@ module github.com/zazzcode/VCX-go/internal/rpcauth
 go 1.27
 
 require (
-	github.com/golang-jwt/jwt/v5 v5.2.2
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/zazzcode/VCX-go/internal/labtls v0.0.0
 	github.com/zazzcode/VCX-go/proto v0.0.0
 	google.golang.org/grpc v1.85.0
