@@ -1,6 +1,6 @@
 # ADR-008 — OWASP Top 10:2025 and 2021, beside the API Security Top 10; the catalogue's five new fields
 
-**Status:** Accepted as the default of Q11, 2026-12-03. Each row's 2025 value is checked in Step 0's port map
+**Status:** Accepted as the default of Q11, 2026-12-03. Each row's 2025 value is checked in Step 0's port map. The table of the five fields was settled by the owner on 2026-12-05, answering [OQ-5 of 001](../../specifications/001-foundation/05-completion-and-prompt.md#10-open-questions): `span` an array of one or two values with `direct` only beside another, `labs` the repositories' names
 **Date:** 2026-12-03
 
 ## Context
@@ -33,8 +33,8 @@ Added to VCX-nestjs's schema in a companion change, so one schema serves both la
 | Field | Holds |
 | --- | --- |
 | `owasp.top10_2025` | The 2025 category, beside the 2021 one |
-| `span` | An array from the key of [ADR-006](ADR-006-scanners-semgrep-ce-and-zazzles.md): `["store", "rpc"]` |
-| `labs` | The labs a scenario is built in: `["nestjs", "go"]`, `["go"]` |
+| `span` | An array of one or two values from the key of [ADR-006](ADR-006-scanners-semgrep-ce-and-zazzles.md): `["store", "rpc"]`; `direct` only beside another |
+| `labs` | The labs a scenario is built in: `["vcx-nestjs", "vcx-go"]`, `["vcx-go"]` |
 | `formerly` | The ID an operation carried in the other lab: `"PROTO-002"` |
 | `status: "not-ported"` with `reason` | An ID the other lab has and this one does not build |
 

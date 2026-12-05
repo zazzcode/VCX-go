@@ -1,0 +1,310 @@
+package labtest
+
+import (
+	"context"
+	"errors"
+	"net"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+
+	"github.com/zazzcode/VCX-go/internal/labconfig"
+	"github.com/zazzcode/VCX-go/internal/labtls"
+	"github.com/zazzcode/VCX-go/internal/launcher"
+	commonv1 "github.com/zazzcode/VCX-go/proto/common/v1"
+	"google.golang.org/grpc/health/grpc_health_v1"
+)
+
+// The stand-in's two settings, the stand-in's own, written here.
+const (
+	engineVar = "STANDIN_ENGINE"
+	delayVar  = "STANDIN_DELAY"
+)
+
+// standIn is the stand-in, started under the name of accounts and given the engine named, when there is one.
+func standIn(engine launcher.Engine) Service {
+	return Service{
+		Name: labtls.Accounts, Dir: "internal/labtest", Main: "./standin", Engine: engine,
+		Settings: func(addr string) labconfig.Values { return labconfig.Values{engineVar: addr} },
+	}
+}
+
+// TestTheHarnessStartsAServiceWithItsEngineAndStopsIt starts the stand-in as a service's tests start the service,
+// with each real engine: built from its module, on a port of its own on the loopback, given the address of its engine.
+// The service answers grpc.health.v1 over mutual TLS while its engine listens, and the close leaves no process and no
+// directory. An engine that cannot be had skips its case, and says why.
+func TestTheHarnessStartsAServiceWithItsEngineAndStopsIt(t *testing.T) {
+	for _, engine := range launcher.Engines() {
+		t.Run(string(engine), func(t *testing.T) {
+			if !toBeHad(t, engine) {
+				return
+			}
+			before := dirs(t)
+			h, err := Start(t.Context(), standIn(engine), Options{})
+			if err != nil {
+				t.Fatalf("Start: %v", err)
+			}
+			t.Cleanup(func() {
+				ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+				defer cancel()
+				if err := h.Close(ctx); err != nil {
+					t.Errorf("the test's end closed the harness and got %v", err)
+				}
+			})
+
+			host, port, err := net.SplitHostPort(h.Addr())
+			if err != nil || host != labconfig.Loopback || port == "3101" {
+				t.Errorf("the service listens on %q, not on the loopback and at a port of its own", h.Addr())
+			}
+			if !alive(h.Pid()) {
+				t.Fatalf("the service, pid %d, is not running", h.Pid())
+			}
+			// The listener is the loopback's alone: no other address of this machine reaches the port.
+			if elsewhere := heardElsewhere(t, port); len(elsewhere) > 0 {
+				t.Errorf("the service is reached on %q, and not on the loopback alone", elsewhere)
+			}
+			// A socket of MySQL's is named under the harness's directory, and a socket's path is short.
+			if len(filepath.Join(h.dir, "mysql", "mysql.sock")) > 104 {
+				t.Errorf("the harness's directory %s is too long for a socket's path", h.dir)
+			}
+			probe, err := h.connect(labtls.Launcher)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer probe.Close()
+			answer, err := grpc_health_v1.NewHealthClient(probe).Check(t.Context(), &grpc_health_v1.HealthCheckRequest{})
+			if err != nil || answer.Status != grpc_health_v1.HealthCheckResponse_SERVING {
+				t.Errorf("the service does not answer the launcher's probe with SERVING: %v, %v", answer, err)
+			}
+			if !listens(t, h.Engine()) {
+				t.Errorf("the engine does not listen on %s while the service runs", h.Engine())
+			}
+			if host, _, _ := net.SplitHostPort(h.Engine()); host != labconfig.Loopback {
+				t.Errorf("the engine listens on %s, not on the loopback", h.Engine())
+			}
+			// The service was given its engine's address, and reaches it: Lab/Health names the store by it.
+			lab, err := commonv1.NewLabClient(h.Gateway()).Health(h.AsGateway(t.Context()), &commonv1.HealthRequest{})
+			if err != nil {
+				t.Fatalf("the gateway's call to Lab/Health: %v", err)
+			}
+			if len(lab.Entries) != 2 || lab.Entries[0].GetName() != "accounts" || lab.Entries[1].GetName() != h.Engine() ||
+				lab.Entries[1].GetStatus() != commonv1.ServingStatus_SERVING_STATUS_SERVING {
+				t.Errorf("Lab/Health answers %v, not the stand-in and the store at %s, both serving", lab.Entries, h.Engine())
+			}
+			for _, made := range []string{string(engine), "service"} {
+				if _, err := os.Stat(filepath.Join(h.dir, made)); err != nil {
+					t.Errorf("the harness's directory does not hold %s: %v", made, err)
+				}
+			}
+
+			pid, engineAddr, dir := h.Pid(), h.Engine(), h.dir
+			if err := h.Close(t.Context()); err != nil {
+				t.Fatalf("Close: %v", err)
+			}
+			if alive(pid) {
+				t.Errorf("the service, pid %d, is running after the close", pid)
+			}
+			if listens(t, engineAddr) {
+				t.Errorf("the engine still listens on %s after the close", engineAddr)
+			}
+			if _, err := os.Stat(dir); !errors.Is(err, os.ErrNotExist) {
+				t.Errorf("the harness's directory %s is there after the close", dir)
+			}
+			if have := dirs(t); strings.Join(have, "\n") != strings.Join(before, "\n") {
+				t.Errorf("after the close the temporary directory holds %q, and held %q before", have, before)
+			}
+		})
+	}
+}
+
+// TestAServiceThatEndsAtItsStartIsNamedWithItsLastWordsAndNothingIsLeft: a service that refuses its settings and ends
+// is not waited for until the timeout; the start fails naming the service and what it wrote last, and no process and
+// no directory is left.
+func TestAServiceThatEndsAtItsStartIsNamedWithItsLastWordsAndNothingIsLeft(t *testing.T) {
+	before := dirs(t)
+	service := standIn("")
+	service.Settings = func(string) labconfig.Values { return labconfig.Values{engineVar: "nowhere"} }
+	began := time.Now()
+	h, err := Start(t.Context(), service, Options{})
+	if err == nil || h != nil {
+		t.Fatalf("Start answered %v and %v for a service that ends at its start", h, err)
+	}
+	for _, want := range []string{"accounts", "ended before it served", engineVar, "nowhere"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("the error does not name %q:\n%v", want, err)
+		}
+	}
+	if took := time.Since(began); took > 20*time.Second {
+		t.Errorf("the start took %s to name a service that had ended", took)
+	}
+	if have := dirs(t); strings.Join(have, "\n") != strings.Join(before, "\n") {
+		t.Errorf("after the failed start the temporary directory holds %q, and held %q before", have, before)
+	}
+}
+
+// TestAServiceThatCannotBeBuiltIsNamedAndNothingIsLeft: the error names the package that is not there, the build's
+// own words, and that the build was made alone, with GOWORK=off.
+func TestAServiceThatCannotBeBuiltIsNamedAndNothingIsLeft(t *testing.T) {
+	before := dirs(t)
+	service := standIn("")
+	service.Main = "./nowhere"
+	h, err := Start(t.Context(), service, Options{})
+	if err == nil || h != nil {
+		t.Fatalf("Start answered %v and %v for a package that is not there", h, err)
+	}
+	for _, want := range []string{"./nowhere", "GOWORK=off", "directory not found"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("the error does not name %q:\n%v", want, err)
+		}
+	}
+	if have := dirs(t); strings.Join(have, "\n") != strings.Join(before, "\n") {
+		t.Errorf("after the failed start the temporary directory holds %q, and held %q before", have, before)
+	}
+}
+
+// TestAServiceWhosePortIsNotOneIsRefusedBeforeItStarts: the port is read by labconfig, which names what is wrong.
+func TestAServiceWhosePortIsNotOneIsRefusedBeforeItStarts(t *testing.T) {
+	before := dirs(t)
+	service := standIn("")
+	service.Settings = func(string) labconfig.Values { return labconfig.Values{"ACCOUNTS_PORT": "0"} }
+	h, err := Start(t.Context(), service, Options{})
+	if err == nil || h != nil {
+		t.Fatalf("Start answered %v and %v for a port that is not one", h, err)
+	}
+	if !strings.Contains(err.Error(), `ACCOUNTS_PORT is "0"`) {
+		t.Errorf("the error does not name the port:\n%v", err)
+	}
+	if have := dirs(t); strings.Join(have, "\n") != strings.Join(before, "\n") {
+		t.Errorf("after the refused start the temporary directory holds %q, and held %q before", have, before)
+	}
+}
+
+// TestOnlyAServiceIsStarted: the gateway is started by nobody's tests, and nor is the launcher or the tool.
+func TestOnlyAServiceIsStarted(t *testing.T) {
+	before := dirs(t)
+	for _, name := range []labtls.Name{labtls.Gateway, labtls.Launcher, labtls.Tool, labtls.Name("nobody")} {
+		service := standIn("")
+		service.Name = name
+		h, err := Start(t.Context(), service, Options{})
+		if err == nil || h != nil || !strings.Contains(err.Error(), "is not a service of the lab") {
+			t.Errorf("%s: Start answered %v and %v", name, h, err)
+		}
+	}
+	if have := dirs(t); strings.Join(have, "\n") != strings.Join(before, "\n") {
+		t.Errorf("after the refused starts the temporary directory holds %q, and held %q before", have, before)
+	}
+}
+
+// TestTheHarnessWaitsUntilTheServiceServes: Start answers only when the service listens. The stand-in is told to wait
+// first, and one connection made at once after Start must open.
+func TestTheHarnessWaitsUntilTheServiceServes(t *testing.T) {
+	service := standIn("")
+	service.Settings = func(string) labconfig.Values { return labconfig.Values{delayVar: "600ms"} }
+	began := time.Now()
+	h, err := Start(t.Context(), service, Options{})
+	if err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		if err := h.Close(ctx); err != nil {
+			t.Errorf("the test's end closed the harness and got %v", err)
+		}
+	})
+	if took := time.Since(began); took < 600*time.Millisecond {
+		t.Errorf("Start answered after %s, before the stand-in could listen", took)
+	}
+	dialer := net.Dialer{Timeout: 100 * time.Millisecond}
+	if conn, err := dialer.Dial("tcp", h.Addr()); err != nil {
+		t.Errorf("the service is not listening when Start has answered: %v", err)
+	} else {
+		_ = conn.Close()
+	}
+}
+
+// TestTheServiceIsBuiltWithGOWORKOff: a workspace named by the environment is ignored by the harness's build, which
+// is made with GOWORK=off. A workspace that is not there fails every other build of the module.
+func TestTheServiceIsBuiltWithGOWORKOff(t *testing.T) {
+	t.Setenv("GOWORK", filepath.Join(t.TempDir(), "nowhere.work"))
+	started(t)
+}
+
+// heardElsewhere tries the port on every address of this machine that is not the loopback's, and lists those that
+// reach it.
+func heardElsewhere(t *testing.T, port string) []string {
+	t.Helper()
+	addresses, err := net.InterfaceAddrs()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var tried int
+	var reached []string
+	for _, one := range addresses {
+		ipnet, ok := one.(*net.IPNet)
+		if !ok || ipnet.IP.IsLoopback() {
+			continue
+		}
+		tried++
+		addr := net.JoinHostPort(ipnet.IP.String(), port)
+		dialer := net.Dialer{Timeout: 300 * time.Millisecond}
+		if conn, err := dialer.Dial("tcp", addr); err == nil {
+			_ = conn.Close()
+			reached = append(reached, addr)
+		}
+	}
+	t.Logf("the port tried on %d addresses of this machine that are not the loopback's", tried)
+	return reached
+}
+
+// toBeHad says whether a real engine can be had on this machine, from the machine's cache or from its publisher. When
+// it cannot, it skips the test and says why. What a publisher serves that is not what was pinned fails the test.
+func toBeHad(t *testing.T, engine launcher.Engine) bool {
+	t.Helper()
+	release, err := launcher.ReleaseOf(engine, launcher.Platform())
+	if err != nil {
+		t.Skipf("%s cannot be had for %s here, so the harness is not tested with it: %v", engine, launcher.Platform(), err)
+	}
+	cache, err := labconfig.EngineCache(labconfig.Environ())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := launcher.Fetch(t.Context(), release, cache, launcher.Publishers()); err != nil {
+		if errors.Is(err, launcher.ErrDigest) {
+			t.Fatalf("%s: what the publisher serves is not what is pinned: %v", release.Archive, err)
+		}
+		t.Skipf("%s cannot be had from its publisher, so the harness is not tested with it here: %v", release.Archive, err)
+	}
+	return true
+}
+
+// dirs lists what stands under the temporary directory and is named vcx-*, sorted: nothing should, between two tests.
+func dirs(t *testing.T) []string {
+	t.Helper()
+	found, err := filepath.Glob(filepath.Join(os.TempDir(), "vcx-*"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sort.Strings(found)
+	return found
+}
+
+// alive says whether a process is running.
+func alive(pid int) bool {
+	return syscall.Kill(pid, 0) == nil
+}
+
+// listens says whether something accepts a connection on the address.
+func listens(t *testing.T, addr string) bool {
+	t.Helper()
+	dialer := net.Dialer{Timeout: 2 * time.Second}
+	conn, err := dialer.DialContext(t.Context(), "tcp", addr)
+	if err != nil {
+		return false
+	}
+	return conn.Close() == nil
+}

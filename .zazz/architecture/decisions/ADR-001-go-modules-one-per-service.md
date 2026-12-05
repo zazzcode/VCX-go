@@ -45,4 +45,14 @@ A third: a requirement is a minimum. A shared module that requires the current `
 
 ## Verified facts
 
-None yet. Step 1 proves the rules by building one service with an older version of a module than its sibling, with `GOWORK=off`, and recording `go version -m` of both binaries.
+Proven by Step 1 on 2026-12-05, with `go1.27.3`, in a scratch checkout that was never committed ([001-foundation, AC1](../../specifications/001-foundation/03-criteria-and-tests.md#6-acceptance-criteria); the run log holds the outputs). Two services, `accounts` and `trading`, each its own module with its own `main`, reached the committed shared modules by `replace`. `accounts` required `github.com/golang-jwt/jwt/v5` at 5.2.2, which [ADR-013](ADR-013-vulnerable-pins-and-govulncheck-snapshot.md)'s table gives in its column "Fixed in" for the advisory of `jwt/v5`, GO-2025-3553, in `accounts`'s row; `trading` took `@latest`, 5.4.0 that day. Each was built from its own directory, and `go version -m` of each binary read:
+
+| How it was built | `accounts` says of jwt/v5 | `trading` says of jwt/v5 |
+| --- | --- | --- |
+| `GOWORK=off`, no `go.work` anywhere above | 5.2.2 | 5.4.0 |
+| `GOWORK=off`, a `go.work` using all five modules beside them | 5.2.2 | 5.4.0 |
+| The workspace on: `GOWORK` naming that `go.work` | 5.4.0 | 5.4.0 |
+
+- With `GOWORK=off` a binary carries the version its own `go.mod` names, a `go.work` beside it or not: the table above holds.
+- With the workspace on, both binaries carry the newer version: the requirement of `accounts` that stands for its pin is raised to its sibling's. That is the one build list the Context states, and why no `go.work` is committed and every command sets `GOWORK=off`.
+- Over the committed tree, `tests/modules_test.go` and `tests/imports_test.go` hold these rules; on a scratch branch, each deliberate violation fails them.
