@@ -2,6 +2,30 @@
 
 *Sections 4 and 5 of the specification's [index](README.md).*
 
+## Contents
+
+- [4. Decisions](#4-decisions)
+  - [D-1 — Built against pushed protos and stub services](#d-1--built-against-pushed-protos-and-stub-services)
+  - [D-2 — `graphCall` and `restCall`](#d-2--graphcall-and-restcall)
+  - [D-3 — `GET /api/v1/me/summary`](#d-3--get-apiv1mesummary)
+  - [D-4 — `DELETE /api/v1/admin/sessions/{userId}`](#d-4--delete-apiv1adminsessionsuserid)
+  - [D-5 — `giftOrder`](#d-5--giftorder)
+  - [D-6 — The batch transport](#d-6--the-batch-transport)
+  - [D-7 — `/debug/pprof/`](#d-7--debugpprof)
+  - [D-8 — Error mapping](#d-8--error-mapping)
+  - [D-9 — Documentation reproductions](#d-9--documentation-reproductions)
+- [5. Agent Implementation Rules](#5-agent-implementation-rules)
+  - [Team Integration](#team-integration)
+  - [Command Working Directory](#command-working-directory)
+  - [Commit And Push](#commit-and-push)
+  - [Scope Verification](#scope-verification)
+  - [Autonomy Boundaries](#autonomy-boundaries)
+  - [Run Log](#run-log)
+  - [Execution Tracking](#execution-tracking)
+  - [Lead Agent / Contributor Agent Coordination](#lead-agent--contributor-agent-coordination)
+  - [Independent QA / Verification Agents](#independent-qa--verification-agents)
+  - [Halt Conditions](#halt-conditions)
+
 ## 4. Decisions
 
 Each decision answers "why this over the obvious alternative?"

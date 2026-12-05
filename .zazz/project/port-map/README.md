@@ -1,6 +1,6 @@
 # Port map
 
-**Where each of the 101 scenarios will live in Go**: for every row of the four [service specifications](../services/README.md), the file and function that will hold its sink, and those that will hold each counterpart or hardened value. Written in Step 0, 2026-12-03, on `phase-0-plan-and-port-map`, by [000-plan-and-port-map](../../specifications/000-plan-and-port-map/README.md) (AC4 to AC6). No Go code exists yet: the map is the plan each Step 2 builder starts from.
+**Where each of the 101 scenarios will live in Go**: for every row of the four [service specifications](../services/README.md), the file and function that will hold its sink, and those that will hold each counterpart or hardened value. Written in Step 0, 2026-12-03, on `phase-0-plan-and-port-map`, by [000-plan-and-port-map](../../specifications/000-plan-and-port-map/README.md) (AC4 to AC6), and re-filed on 2026-12-04, on `phase-0-plan-and-port-map-corrections`, so that every twin's code is in files of its own ([§2](#2-how-to-read-a-row)). No Go code exists yet: the map is the plan each Step 2 builder starts from.
 
 ## Contents
 
@@ -35,7 +35,22 @@
 | **2025** | The category after Step 0's check ([§5](#5-owasp-2025-checked)): ✓ OWASP 2025 lists the CWE in it; **→ Ann** OWASP 2025 lists the CWE in another category, which replaces it; `kept` OWASP 2025 lists the CWE nowhere, and the proposal's value stays |
 | **Note** | Anything the builder needs that the specification does not say |
 
-**What binds the builder.** The package, the function, and therefore the span, are the plan's. A file's name inside its package and a helper's name may be refined in the builder's branch, as each deliverable specification allows; a change that moves a sink to another function, file or package updates the row here in the same commit, and one that changes the span stops for the owner. Names stay neutral (`AGENTS.md`, invariant 10): no function here names its flaw.
+**A twin's code is in files of its own.** No file holds both sides of a scenario ([000, D-3](../../specifications/000-plan-and-port-map/02-decisions-and-rules.md#4-decisions)), so that the code used for training and the code used for remediation are in different files (the owner's decision of 2026-12-04). The vulnerable side of a row — its handler and every function only it calls — is written in files that hold no counterpart, inside the same package. The counterpart stays in the domain file: `accounts/internal/api/auth.go` holds `(*Server).SignIn`, `AUTH-003`'s. A twin's file is named for its operation, never for its flaw: `accounts/internal/api/quick_sign_in.go` holds `(*Server).QuickSignIn`. Where the twin keeps the domain file's name, the counterpart takes a file of its own instead: `gateway/rest/continue.go` holds `continueTo`, the counterpart of `redirect` in `redirect.go`. A hardened value is in a file of its own too: `gateway/server/graphql_strict.go` holds `strictSettings`, where `graphql.go` holds `defaultSettings`. Each map's §1 names every file of every package, the safe side's and the twins'.
+
+**What binds the builder.** The package, the function, and therefore the span, are the plan's, and so is a twin's separation from its counterpart. A file's name inside its package and a helper's name may be refined in the builder's branch, as each deliverable specification allows, provided no file comes to hold both sides of a scenario; a change that moves a sink to another function, file or package updates the row here in the same commit, and one that changes the span stops for the owner. Names stay neutral (`AGENTS.md`, invariant 10): no function here names its flaw.
+
+**Six files are on both sides of the map as a whole**, the vulnerable side of one row and the counterpart side of another; no row names a file twice. In the first three, one function has two roles, in two or three scenarios, and sits in a file of its own; the last three are a server's wiring:
+
+| File | Its two roles |
+| --- | --- |
+| `gateway/clients/rest_call.go` | `RestCall` is `GRPC-003`'s sink and `GRPC-007`'s counterpart |
+| `gateway/clients/graph_call.go` | `GraphCall` is `GRPC-007`'s sink and `GRPC-003`'s counterpart |
+| `trading/internal/api/place_order.go` | `PlaceOrder` is `GRPC-006`'s sink, when dialed directly, and the counterpart of `LOGIC-003` and `INT-001` |
+| `accounts/internal/server/server.go` | Wiring: `gatewayOnly` is `GQL-007`'s sink and `New` is `GRPC-005`'s; `New` is also `GRPC-001`'s and `GRPC-002`'s counterpart |
+| `trading/internal/server/server.go` | Wiring: `New` is `GRPC-002`'s sink and `GRPC-001`'s and `GRPC-005`'s counterpart; `gatewayOnly`, enforced, is `GQL-007`'s |
+| `notifications/internal/server/server.go` | Wiring: `New` registers reflection, `GRPC-001`'s sink, and builds the chain `GRPC-008` leaves without recovery; `gatewayOnly` is `GQL-007`'s second site; `New` is also `GRPC-002`'s and `GRPC-005`'s counterpart |
+
+The two sides of each row are still in different files: the counterpart of a row sunk in a `server.go` is another service's `server.go`.
 
 Every handler of a service is a method of its `*api.Server`, named as its RPC (`(*Server).OrderLookup` serves `OrderLookup`). Each map's §1 lists the service's packages.
 
@@ -88,7 +103,7 @@ The three `PROTO` IDs have no sink to place. Their reasons are the [catalogue's 
 | ID | Reason, in short | Its operation now |
 | --- | --- | --- |
 | PROTO-001 | Go has no prototype chain; walking a path into a map is mass assignment, shown by `ACCESS-004`, `ACCESS-010`, `MONGO-006` | `setPreferenceByPath`, safe: `accounts/internal/api/preferences.go` · `(*Server).SetPreferenceByPath` |
-| PROTO-002 | As `PROTO-001` | `updateNotificationSettings`, carrying `SHARED-002` (`formerly: "PROTO-002"`): `accounts/internal/api/preferences.go` · `(*Server).UpdateNotificationSettings` |
+| PROTO-002 | As `PROTO-001` | `updateNotificationSettings`, carrying `SHARED-002` (`formerly: "PROTO-002"`): `accounts/internal/api/update_notification_settings.go` · `(*Server).UpdateNotificationSettings` |
 | PROTO-003 | As `PROTO-001` | `setChannelByPath`, safe: `notifications/internal/api/settings.go` · `(*Server).SetChannelByPath` |
 
 ## 6. Change list
@@ -122,14 +137,16 @@ Other changes this map made:
 - **`accounts` §4** gains `POST /api/v1/auth/introspect` → `Introspect` ([§3](#3-counts)).
 - **The Counts lines** of the four specifications and the catalogue's totals are no longer provisional.
 - **The ambiguities note**: B1, B2 and B4 settled; A15's numbers updated.
+- **2026-12-04:** every twin's code re-filed into files of its own, by the owner's decision ([§2](#2-how-to-read-a-row)). 86 rows name other files than before; each row's functions, their packages and every span are as they were, and no row was added or dropped. One sink is named as it should have been: `CRYPTO-003`'s, a function where the row named a value.
 
 ## 7. For the owner
 
-Nothing was placed by moving a row to another service, and no row was added or dropped. Three things are the owner's to confirm or overrule:
+Nothing was placed by moving a row to another service, and no row was added or dropped. Four things are the owner's to confirm or overrule:
 
 1. **The 21 moves.** The rule is mechanical, as the proposal asked ("Step 0 checks each row against the CWE lists OWASP publishes"). The moves a reader may question: `LOGIC-001` and `GRPC-006` into Injection (CWE-20), `SHARED-003` out of A10 into Insecure Design (CWE-362), and the three CWE-915 mass-assignment rows into Software or Data Integrity Failures. Each map's §4 says why.
-2. **`ERR-002`** keeps `A01`; its CWE-670 is unlisted, so the check does not settle A01 against A10 (A5).
-3. **The ratio per service** (A15): the gateway 0.93 and `trading` 1.38, with the lab at 1.58.
+2. **`ERR-002`** keeps `A01`; its CWE-670 is unlisted, so the check does not settle A01 against A10 (A5). *Approved on 2026-12-04, as A5.*
+3. **The ratio per service** (A15): the gateway 0.93 and `trading` 1.38, with the lab at 1.58. *Approved on 2026-12-04, as A15.*
+4. **A twin's code goes in files of its own**, decided by the owner on 2026-12-04, so that the code used for training and the code used for remediation are in different files. The rows were re-filed accordingly, and the six files with two roles are listed in [§2](#2-how-to-read-a-row).
 
 ## 8. Checks run
 
@@ -141,3 +158,10 @@ On 2026-12-03, by scripts in the session's scratch directory (not committed: Ste
 - **AC5:** the 2025 value of each catalogue row equals the rule's result.
 - **AC6:** the counts above, from the specifications' tables.
 - **AC8:** every relative link and anchor resolves; no document is 400 lines or more.
+
+On 2026-12-04, on `phase-0-plan-and-port-map-corrections`, by checks rebuilt under `.zazz/ephemeral/000-plan-and-port-map-checks/` (not committed, as before), after the re-filing:
+
+- **AC2, AC3 and AC6:** as above. The re-filing changed which files the rows name: the packages and every span are as they were, and so is every function but one sink, `CRYPTO-003`'s, now named as a function; and the counts are read from the specifications' tables.
+- **AC4:** 101 rows, each with a sink and at least one counterpart, every span and CWE equal to its specification's; **no row names a file on both of its sides**; the files with two roles over the four maps are the six [§2](#2-how-to-read-a-row) lists, and no others; every file a row names in its own module is named in its map's §1.
+- **AC5:** the 2025 value of each catalogue row equals the rule's result, and no entry of the catalogue's §7 contradicts a row of its own (the one that did, `GRPC-003`'s, is corrected).
+- **AC8:** every relative link and anchor of the repository's documents resolves, vendored skills excluded as before; no document is 400 lines or more.

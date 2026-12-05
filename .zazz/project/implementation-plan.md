@@ -77,7 +77,7 @@ The port map does not add, drop or move a row without the owner.
 | notifications | `notifications/`, `proto/notifications/`, `postman/notifications/`, its specification, its documentation modules | everything else |
 | gateway | `gateway/`, `postman/gateway/`, its specification, its documentation modules | everything else; `gql/schema.graphql` is the parity contract and changes only with the lead |
 
-The lead owns everything shared: `internal/`, `proto/common/`, `proto/buf*.yaml`, `gql/`, `catalog/`, `tests/`, `tools/`, the root `go.mod`, the Postman environment, CI, `AGENTS.md`. A builder makes two shared changes without asking, each by command: `go tool buf generate` after changing its own `.proto` (which rewrites only its generated directory), and `audit:update` after adding a pin its specification names. For anything else it stops and asks.
+The lead owns everything shared: `internal/`, `proto/common/`, `proto/buf*.yaml`, `gql/`, `catalog/`, `tests/`, `tools/`, the root `go.mod`, the Postman environment, CI, `AGENTS.md`. A builder makes three shared changes without asking, each by running a command and never by editing a file: `go tool buf generate` after changing its own `.proto` (which rewrites only its generated directory), `go get <module>@<version>` of a pin its specification names, and `go tool audit update` after it. For anything else it stops and asks.
 
 **The gateway builder and the protos.** The gateway's resolvers call RPCs that three other builders write at the same time. The RPC names, requests and replies are fixed by the service specifications, so each service builder writes its `.proto` first, as the first commit after the specification, and pushes it; the gateway builder builds against those pushed protos, and against fakes of the clients in its unit tests. A change to an RPC after that is announced to the lead, who tells the gateway builder.
 
@@ -95,7 +95,7 @@ The lead owns everything shared: `internal/`, `proto/common/`, `proto/buf*.yaml`
 - For every scenario: one payload, sent to the vulnerable operation and to each counterpart; the exploit assertion names what was gained, the counterpart assertion why it was refused. A setting's test asserts the exploit and names the hardened value.
 - Every scenario has a marker on its sink line, a documentation module and a catalogue entry with its span.
 - The service's tests start the service alone.
-- `gofmt`, `go vet`, `staticcheck`, the unit and integration tests and `scenario:check` pass.
+- `gofmt`, `go vet`, `staticcheck`, the unit and integration tests and `go tool scenario check` pass.
 - After the service stops, no engine process and no temporary directory remain.
 - The counts in the specification match the code.
 
@@ -108,7 +108,7 @@ The lead owns everything shared: `internal/`, `proto/common/`, `proto/buf*.yaml`
 
 ## 6. Step 4 — the dependency pins
 
-No branch of its own. Each pin is installed by the Step 2 builder of the service where it sits, by command, and `audit:update` is run with it. The lead's Step 1 tool writes the snapshot: one row per module and advisory, its fixed version, and whether the vulnerable symbol is **called**, **imported and not called**, or **required and not imported**. At least one row of each. The candidates and where each sits are in [004](../specifications/004-dependency-pins/README.md).
+No branch of its own. Each pin is installed by the Step 2 builder of the service where it sits, by command, and `go tool audit update` is run with it. The lead's Step 1 tool writes the snapshot: one row per module and advisory, its fixed version, and whether the vulnerable symbol is **called**, **imported and not called**, or **required and not imported**. At least one row of each. The candidates and where each sits are in [004](../specifications/004-dependency-pins/README.md).
 
 ## 7. Step 5 — release
 

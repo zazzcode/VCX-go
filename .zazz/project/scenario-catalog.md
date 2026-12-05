@@ -320,7 +320,7 @@ VCX-go's `catalog.schema.json` is VCX-nestjs's with five fields added (proposal 
   "status": "active",
   "scanner": "SAST",
   "cwe": "CWE-807",
-  "owasp": { "top10": "A01", "top10_2025": "A01", "api": "API8" },
+  "owasp": { "top10": "A01", "top10_2025": "A06", "api": "API8" },
   "span": "svc",
   "labs": ["vcx-go"],
   "service": "gateway",

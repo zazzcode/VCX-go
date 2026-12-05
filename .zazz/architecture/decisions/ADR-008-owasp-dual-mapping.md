@@ -47,6 +47,6 @@ Added to VCX-nestjs's schema in a companion change, so one schema serves both la
 
 ## Consequences
 
-- `coverage:check` asks for every category of all three lists.
+- `go tool coverage check` asks for every category of all three lists.
 - VCX-nestjs's 77 entries gain `top10_2025` in the same companion change (ambiguities A7).
 - A10:2021 (SSRF) rows read A01 in 2025; the `SSRF` family stays a family.

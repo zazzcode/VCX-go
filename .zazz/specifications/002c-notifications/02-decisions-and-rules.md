@@ -2,6 +2,31 @@
 
 *Sections 4 and 5 of the specification's [index](README.md).*
 
+## Contents
+
+- [4. Decisions](#4-decisions)
+  - [D-1 — Every outbound request goes through `internal/labnet`](#d-1--every-outbound-request-goes-through-internallabnet)
+  - [D-2 — The webhook receiver](#d-2--the-webhook-receiver)
+  - [D-3 — `OS-001` and `OS-002`](#d-3--os-001-and-os-002)
+  - [D-4 — `SHARED-003` and `GRPC-008` end the process](#d-4--shared-003-and-grpc-008-end-the-process)
+  - [D-5 — `CRYPTO-004`](#d-5--crypto-004)
+  - [D-6 — `CRYPTO-005`](#d-6--crypto-005)
+  - [D-7 — `TLS-002`](#d-7--tls-002)
+  - [D-8 — `XSS-001`](#d-8--xss-001)
+  - [D-9 — Pins](#d-9--pins)
+  - [D-10 — Documentation reproductions](#d-10--documentation-reproductions)
+- [5. Agent Implementation Rules](#5-agent-implementation-rules)
+  - [Team Integration](#team-integration)
+  - [Command Working Directory](#command-working-directory)
+  - [Commit And Push](#commit-and-push)
+  - [Scope Verification](#scope-verification)
+  - [Autonomy Boundaries](#autonomy-boundaries)
+  - [Run Log](#run-log)
+  - [Execution Tracking](#execution-tracking)
+  - [Lead Agent / Contributor Agent Coordination](#lead-agent--contributor-agent-coordination)
+  - [Independent QA / Verification Agents](#independent-qa--verification-agents)
+  - [Halt Conditions](#halt-conditions)
+
 ## 4. Decisions
 
 Each decision answers "why this over the obvious alternative?"

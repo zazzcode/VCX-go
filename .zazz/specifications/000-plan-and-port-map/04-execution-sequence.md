@@ -39,7 +39,9 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 ```markdown
 | ID | Sink: file · function | Counterparts: file · function | Span | 2025 | Note |
 | --- | --- | --- | --- | --- | --- |
-| SQL-001 | `trading/internal/api/orders.go` · `(*Server).OrderLookup` | `trading/internal/api/orders.go` · `(*Server).GetOrder`, `(*Server).OrderByReference` | fn ✓ | A05 ✓ | |
+| SQL-001 | `trading/internal/api/order_lookup.go` · `(*Server).OrderLookup` | `trading/internal/api/orders.go` · `(*Server).GetOrder`, `(*Server).OrderByReference` | fn ✓ | A05 ✓ | |
+
+A twin's code is in files of its own ([D-3](02-decisions-and-rules.md#4-decisions)): the sink above is not in the file of its counterparts.
 
 ## For the owner
 

@@ -2,6 +2,33 @@
 
 *Sections 4 and 5 of the specification's [index](README.md).*
 
+## Contents
+
+- [4. Decisions](#4-decisions)
+  - [D-1 — `AUTH-001`'s key pair](#d-1--auth-001s-key-pair)
+  - [D-2 — `CRYPTO-003`'s secret](#d-2--crypto-003s-secret)
+  - [D-3 — Session revocation](#d-3--session-revocation)
+  - [D-4 — Seeded password hashes](#d-4--seeded-password-hashes)
+  - [D-5 — `DESER-001`](#d-5--deser-001)
+  - [D-6 — `SHARED-002`'s observation](#d-6--shared-002s-observation)
+  - [D-7 — `TLS-003`'s cleartext listener](#d-7--tls-003s-cleartext-listener)
+  - [D-8 — `ACCESS-005`'s `Me`](#d-8--access-005s-me)
+  - [D-9 — Pins](#d-9--pins)
+  - [D-10 — `SSRF-002`'s observer](#d-10--ssrf-002s-observer)
+  - [D-11 — Documentation reproductions](#d-11--documentation-reproductions)
+  - [D-12 — `AUTH-001`'s counterparts](#d-12--auth-001s-counterparts)
+- [5. Agent Implementation Rules](#5-agent-implementation-rules)
+  - [Team Integration](#team-integration)
+  - [Command Working Directory](#command-working-directory)
+  - [Commit And Push](#commit-and-push)
+  - [Scope Verification](#scope-verification)
+  - [Autonomy Boundaries](#autonomy-boundaries)
+  - [Run Log](#run-log)
+  - [Execution Tracking](#execution-tracking)
+  - [Lead Agent / Contributor Agent Coordination](#lead-agent--contributor-agent-coordination)
+  - [Independent QA / Verification Agents](#independent-qa--verification-agents)
+  - [Halt Conditions](#halt-conditions)
+
 ## 4. Decisions
 
 Each decision answers "why this over the obvious alternative?"

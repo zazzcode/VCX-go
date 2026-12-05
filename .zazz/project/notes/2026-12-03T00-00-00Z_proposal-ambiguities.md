@@ -10,6 +10,8 @@ Written in Step 0, while turning the owner's proposal of 2026-12-03 into this pl
 
 ## A. Waiting on the owner
 
+**Answered on 2026-12-04.** After Step 0's verification the owner approved every default of this section: "for the rest I approve". None waits any longer: [ADR-001](../../architecture/decisions/ADR-001-go-modules-one-per-service.md) is decided (A1, A2), `ERR-002` keeps `A01` (A5), and the lab-wide ratio is held with per-service counts reported (A15). In the same answer the owner settled a conflict this note does not list, which the verification found in the port map: a twin's code goes in files of its own, "so training and performing remediation is in different files" ([000, D-3](../../specifications/000-plan-and-port-map/02-decisions-and-rules.md#4-decisions)).
+
 | # | Where | The question | Default in this plan |
 | --- | --- | --- | --- |
 | A1 | §4 "a library can be at two versions in two services"; §8 `cmd/` at the root; §4 "a Go workspace" | **A Go workspace computes one build list for all its modules**, so a pin in one service is raised to its siblings' version; a root `cmd/` holding the four `main` packages does the same through the root `go.mod`. The pins of section 6 would not be what runs, and the reachability column would be wrong | [ADR-001](../../architecture/decisions/ADR-001-go-modules-one-per-service.md): each service builds, tests and is scanned from its own module with `GOWORK=off`; shared modules are reached by `replace`; each service's `main` lives in its own module (`<service>/cmd/<service>/`); no `go.work` is committed; the root module holds `tools/` and the `tool` directives and requires no service. Shared modules require the *oldest* version any service pins, so they never raise a pin |

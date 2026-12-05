@@ -2,6 +2,31 @@
 
 *Sections 4 and 5 of the specification's [index](README.md).*
 
+## Contents
+
+- [4. Decisions](#4-decisions)
+  - [D-1 — Two pools](#d-1--two-pools)
+  - [D-2 — GORM](#d-2--gorm)
+  - [D-3 — Money](#d-3--money)
+  - [D-4 — Daily limits](#d-4--daily-limits)
+  - [D-5 — `giftOrder`](#d-5--giftorder)
+  - [D-6 — `WatchOrders`](#d-6--watchorders)
+  - [D-7 — `TLS-004`](#d-7--tls-004)
+  - [D-8 — Concurrency tests](#d-8--concurrency-tests)
+  - [D-9 — Reports and bundles](#d-9--reports-and-bundles)
+  - [D-10 — Documentation reproductions](#d-10--documentation-reproductions)
+- [5. Agent Implementation Rules](#5-agent-implementation-rules)
+  - [Team Integration](#team-integration)
+  - [Command Working Directory](#command-working-directory)
+  - [Commit And Push](#commit-and-push)
+  - [Scope Verification](#scope-verification)
+  - [Autonomy Boundaries](#autonomy-boundaries)
+  - [Run Log](#run-log)
+  - [Execution Tracking](#execution-tracking)
+  - [Lead Agent / Contributor Agent Coordination](#lead-agent--contributor-agent-coordination)
+  - [Independent QA / Verification Agents](#independent-qa--verification-agents)
+  - [Halt Conditions](#halt-conditions)
+
 ## 4. Decisions
 
 Each decision answers "why this over the obvious alternative?"

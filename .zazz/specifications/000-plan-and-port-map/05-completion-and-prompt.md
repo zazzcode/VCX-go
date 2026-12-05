@@ -4,16 +4,16 @@
 
 ## 9. Definition Of Done
 
-- [ ] All §1 required reading consumed; the §1.d conventions checked against §3.
-- [ ] All §10 Open Questions resolved with the Deliverable Owner and logged.
-- [ ] AC2, AC3, size and link scripts run; their output in the PR body.
-- [ ] The ambiguities note's B1, B2 and B4 settled; each item of section A answered or deferred by the owner.
-- [ ] Scope verification lists exactly the files in §3.
-- [ ] PR shape matches the approved review shape in §3.
-- [ ] All AC1–AC8 verified, with evidence cited.
-- [ ] Run log for this specification is up to date, including Contributor Agent outcomes when Contributor Agents were used.
-- [ ] Verifier sub-agent dispatched and returned all-pass.
-- [ ] PR draft body links this specification, restates §2, and lists each AC's verification.
+- [x] All §1 required reading consumed; the §1.d conventions checked against §3.
+- [x] All §10 Open Questions resolved with the Deliverable Owner and logged.
+- [x] AC2, AC3, size and link scripts run; their output in the PR body.
+- [x] The ambiguities note's B1, B2 and B4 settled; each item of section A answered or deferred by the owner.
+- [x] Scope verification lists exactly the files in §3.
+- [x] PR shape matches the approved review shape in §3.
+- [x] All AC1–AC8 verified, with evidence cited.
+- [x] Run log for this specification is up to date, including Contributor Agent outcomes when Contributor Agents were used.
+- [x] Verifier sub-agent dispatched and returned all-pass.
+- [x] PR draft body links this specification, restates §2, and lists each AC's verification.
 
 ---
 
@@ -21,8 +21,8 @@
 
 Resolve these before code is written. Log each answer in the run log.
 
-- **OQ-1** — A1 — modules, `GOWORK=off`, `main` per service module: changes the paths the map names.
-- **OQ-2** — A15 — the ratio per service or for the lab: changes what the recount must reach.
+- **OQ-1** — A1 — modules, `GOWORK=off`, `main` per service module: changes the paths the map names. **Resolved 2026-12-04:** the owner approved the default; [ADR-001](../../architecture/decisions/ADR-001-go-modules-one-per-service.md) is decided.
+- **OQ-2** — A15 — the ratio per service or for the lab: changes what the recount must reach. **Resolved 2026-12-04:** the owner approved the default: held for the lab, reported per service.
 
 ---
 

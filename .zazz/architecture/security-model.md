@@ -91,7 +91,7 @@ In Step 2, after the safe operations of its service exist.
 ### As a twin operation
 
 1. The functional operation stays as it is: it is the protected counterpart.
-2. A twin is added in a **separate file**, with a feature-plausible name.
+2. A twin is added in a **separate file**, with a feature-plausible name. No file holds both the twin and its counterpart, so that the code used for training and the code used for remediation are in different files: the twin's handler, and every function only it calls, are written in files that hold no counterpart ([port map, §2](../project/port-map/README.md#2-how-to-read-a-row); the owner, 2026-12-04).
 3. The vulnerable line carries a marker: `// ACCESS-009 / CWE-862: no role check`. For a `logic` row, the marker sits where the missing check, lock or transaction belongs.
 4. The twin is registered in `catalog/catalog.json` with its counterparts, its source, its flow, its span and its tests.
 5. One test sends the identical payload to both and asserts the exploit succeeds on the twin and stays inert on the counterpart.
