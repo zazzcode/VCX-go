@@ -81,7 +81,7 @@ Numbered so that specifications can cite them and tests can name them. The last 
 | FR-7.5 | Fake data: the administrator, five users with starting balances, five markets with reference prices, and enough orders, trades and alerts for every query to return something. The fake users have fixed identifiers shared by every service through `internal/labdata` | 1, 2 |
 | FR-7.6 | After the stop, no engine process, no temporary data directory and no certificate file remain | 1 |
 | FR-7.7 | The launcher downloads and checks both engine binaries before it opens any listener | 1 |
-| FR-7.8 | For a person's gRPC client, the launcher writes the run's authority certificate (and the client certificate of the open question A3) beside its temporary directory, and removes them at stop | 1 |
+| FR-7.8 | For a person's gRPC client, the launcher writes the run's authority certificate and the `tool` client certificate and key (A3, approved by the owner on 2026-12-04) beside its temporary directory, and removes them at stop | 1 |
 
 ### Lab content
 

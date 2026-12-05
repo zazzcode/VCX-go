@@ -98,6 +98,7 @@ Every file modification lives under `.zazz/`, `.agents/`, `.zcode/`, `AGENTS.md`
 | `.zazz/project/notes/2026-12-03T00-00-00Z_proposal-ambiguities.md` and its row in `.zazz/project/notes/README.md` | Modified | B1, B2, B4 settled; the owner's answers to section A |
 | `.zazz/project/implementation-plan.md`, `.zazz/architecture/decisions/`, `.zazz/architecture/security-model.md` §5, `.zazz/specifications/` (its index, the decisions part of `001` to `002d`, and this specification), `.zcode/agents/service-builder.md` | Modified in the follow-up | The owner's decisions (ADR-001; a twin's own file), the three shared changes a builder makes, and a table of contents where the size rule asks for one |
 | `.zazz/project/project-plan.md`, `.zazz/project/requirements.md`, `.zazz/architecture/testing-strategy.md`, and in `.zazz/architecture/decisions/` ADR-008 and ADR-013 | Modified in the follow-up | 26 tool subcommands written as the deliverable specifications write them, `go tool audit update`, where they kept the first lab's script form of `name:subcommand` |
+| `.zazz/project/requirements.md` FR-7.8, `.zazz/architecture/service-communication.md` §4 | Modified in a third pull request | Two sentences that still called A3 open after the owner had answered it |
 
 ### Out Of Scope
 
