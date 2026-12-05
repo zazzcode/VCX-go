@@ -5,7 +5,7 @@
 ## 6. Acceptance Criteria
 
 - **AC1** — **Modules build alone.** For every module, `GOWORK=off go build ./...` and `GOWORK=off go vet ./...` exit 0 from its directory; no `go.work` is tracked; every requirement is exact and `go.sum` committed. And what the ADR's verified facts leave to Step 1 is done once, as [ADR-001](../../architecture/decisions/ADR-001-go-modules-one-per-service.md) says: one service built with an older version of a module than its sibling, each with `GOWORK=off`, and `go version -m` of the two binaries showing each its own version. That is a run in a scratch checkout, and nothing of it is committed (INVARIANT 4). Verified by: `go tool each -- go build ./...`, `go tool each -- go vet ./...`, `tests/modules_test.go`; the recorded run, in the PR and under the ADR's verified facts.
-- **AC2** — **The star in the module graph.** No service module requires another service module; only the gateway imports a generated client; a service constructs no `net.Dialer`, `net.Resolver` or `http.Client` except through `internal/labnet`; a deliberate violation in a scratch branch fails. Verified by: `tests/modules_test.go` (SC10, NFR-13, NFR-14) and one recorded failing run.
+- **AC2** — **The star in the module graph.** No service module requires another service module; only the gateway imports a generated client; a service constructs no `net.Dialer`, `net.Resolver` or `http.Client` except through `internal/labnet`; a deliberate violation in a scratch branch fails. Verified by: `tests/modules_test.go` and `tests/imports_test.go`, one package of two files (SC10, NFR-13, NFR-14), and one recorded failing run.
 - **AC3** — **Static checks.** `gofmt -l` prints nothing and `staticcheck` reports nothing in every module. Verified by: the two `each` commands.
 - **AC4** — **Protos.** `buf lint` clean; `buf generate` leaves a fresh clone unchanged; the generator pair recorded. Verified by: the commands and an empty `git status --porcelain`.
 - **AC5** — **Shared modules.** Each has passing unit tests, among them: `rpcauth` refuses a token signed with `none` or RS256, a revoked session, a wrong internal token (compared in constant time), a certificate name not in the method's table, and turns a panic into `codes.Internal`; `labnet`'s guarded client refuses a name that resolves to a blocked address on the dial, not the lookup; `labtls` makes certificates a TLS 1.3 handshake accepts and refuses one from another authority; `labdata` equals the committed list taken from VCX-nestjs. Verified by: `go tool each -- go test ./...` over `internal/`.
@@ -51,7 +51,7 @@ Automated tests:
 - `<service>/test/app_test.go` — AC6, AC7 per service.
 - `gateway/test/{auth,errors}_test.go` against stub services — AC7, AC9, AC11.
 - `tests/e2e/{graph,transport,lab}_test.go` — AC8, AC10, AC12, AC14.
-- `tests/modules_test.go` — AC1, AC2.
+- `tests/modules_test.go` and `tests/imports_test.go`, one package — AC1, AC2.
 - `tools/*` tests — AC9 (parity), AC16 (scenario, audit, coverage, size).
 
 Existing coverage intentionally reused:
