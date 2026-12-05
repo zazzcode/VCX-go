@@ -4,7 +4,7 @@
 
 ## 6. Acceptance Criteria
 
-- **AC1** — **Modules build alone.** For every module, `GOWORK=off go build ./...` and `GOWORK=off go vet ./...` exit 0 from its directory; no `go.work` is tracked; every requirement is exact and `go.sum` committed. Verified by: `go tool each -- go build ./...`, `go tool each -- go vet ./...`, `tests/modules_test.go`.
+- **AC1** — **Modules build alone.** For every module, `GOWORK=off go build ./...` and `GOWORK=off go vet ./...` exit 0 from its directory; no `go.work` is tracked; every requirement is exact and `go.sum` committed. And what the ADR's verified facts leave to Step 1 is done once, as [ADR-001](../../architecture/decisions/ADR-001-go-modules-one-per-service.md) says: one service built with an older version of a module than its sibling, each with `GOWORK=off`, and `go version -m` of the two binaries showing each its own version. That is a run in a scratch checkout, and nothing of it is committed (INVARIANT 4). Verified by: `go tool each -- go build ./...`, `go tool each -- go vet ./...`, `tests/modules_test.go`; the recorded run, in the PR and under the ADR's verified facts.
 - **AC2** — **The star in the module graph.** No service module requires another service module; only the gateway imports a generated client; a service constructs no `net.Dialer`, `net.Resolver` or `http.Client` except through `internal/labnet`; a deliberate violation in a scratch branch fails. Verified by: `tests/modules_test.go` (SC10, NFR-13, NFR-14) and one recorded failing run.
 - **AC3** — **Static checks.** `gofmt -l` prints nothing and `staticcheck` reports nothing in every module. Verified by: the two `each` commands.
 - **AC4** — **Protos.** `buf lint` clean; `buf generate` leaves a fresh clone unchanged; the generator pair recorded. Verified by: the commands and an empty `git status --porcelain`.
@@ -18,8 +18,8 @@
 - **AC12** — **Health and reset.** `GET /api/v1/health` answers one entry per service and store, no version, no environment value; after seeded data is changed, `POST /api/v1/lab/reset` restores exactly the fake data, identifiers included, and names a service that failed. Verified by: `tests/e2e/lab_test.go`.
 - **AC13** — **Engines.** Both are fetched, checked against their digests and started before any listener; a corrupted cached binary is refused and fetched again; a platform without a digest is refused by name. Verified by: `internal/launcher` tests; size and warm-start time in repository-layout §3.
 - **AC14** — **Clean stop; nothing leaves.** After the end-to-end suite stops the lab, and after `go tool start` receives `SIGINT`: no `mongod` or `mysqld`, no temporary directory, no certificate file; no process killed; every service's outbound record holds only loopback. Verified by: the stop check of every end-to-end file and one recorded interrupted run (SC1, SC13, FR-7.6).
-- **AC15** — **Secrets of a run.** `JWT_SECRET`, `INTERNAL_SERVICE_TOKEN` and every private key are generated at start and never written (except what A3's answer allows); a service started without them refuses to listen. Verified by: `internal/labconfig` and `internal/launcher` tests; a recorded `find` of the temporary directory during a run.
-- **AC16** — **Ground truth.** `go tool scenario check` exits 0 and fails on a duplicate ID, an entry whose `source` does not exist, an entry with neither counterpart nor hardened value, and an active entry without `span`; `scenario update` leaves the files byte-identical; `go tool audit check` exits 0 with a reachability value on every row; `coverage check` and `size check` exit 0. Verified by: the commands and their tests.
+- **AC15** — **Secrets of a run.** `JWT_SECRET`, `INTERNAL_SERVICE_TOKEN` and every service's private key are generated at start and never written. The one key on disk is the `tool` key: beside the `tool` certificate and the authority's certificate, in `<tmp>/vcx-run-<pid>/tls/`, for a person's client ([OQ-2](05-completion-and-prompt.md#10-open-questions), approved 2026-12-04), and removed at stop. A service started without the secrets refuses to listen. Verified by: `internal/labconfig` and `internal/launcher` tests; a recorded `find` of the temporary directory during a run, showing those three files under `tls/` and, the engines' own files aside, no other certificate or key of the lab's.
+- **AC16** — **Ground truth.** `go tool scenario check` exits 0 and fails on a duplicate ID, an entry whose `source` does not exist, an entry with neither counterpart nor hardened value, and an active entry without `span`; `scenario update` leaves the files byte-identical; `go tool audit check` exits 0 with a reachability value on every row; `audit update` exits 1 when an advisory the snapshot holds is gone and `--retire <id>` did not name it; `size check` exits 0. `coverage check` carries SC4 and SC7 ([D-11](02-decisions-and-rules.md#d-11--ground-truth-tools-in-go)), proved by its tests on a catalogue and a snapshot built to satisfy them; over the three committed entries it exits 1, as it must while no category has a scenario or a pin (INVARIANT 1, INVARIANT 4). Verified by: the commands and their tests; the `coverage check` exit of 1, recorded in the run log.
 - **AC17** — **One command per suite.** Unit, integration, end to end, Newman and parity each run with one command and exit 0. Verified by: the commands as Step 1 made them.
 - **AC18** — **The launcher.** `go tool start` fetches what is missing, makes the authority, starts the three services in parallel, waits for each over mTLS, starts the gateway, waits for `/api/v1/health`, prints the URLs and the person's files; interrupted, it stops in the order of service-communication §11 and exits 0. Verified by: a recorded run.
 - **AC19** — **CI.** `.github/workflows/ci.yml` runs on pull requests and `main`: format, vet, staticcheck, unit, integration, end to end, Newman, parity, ground truth in its own job, `govulncheck` as information. Verified by: a green run on this PR.
@@ -38,7 +38,7 @@ Reference data sources:
 
 - `internal/labdata` — the only source of fake data, copied from VCX-nestjs `libs/lab-data`.
 - `tests/vcx-nestjs-lab-data.json` — the committed list from VCX-nestjs that AC5 compares with.
-- `catalog/catalog.json` with three retired entries; negative cases built in memory by the tests.
+- `catalog/catalog.json` with three retired entries; negative cases built in memory by the tests; and a catalogue and a snapshot built in memory that satisfy SC4 and SC7, since the committed ones cannot in Step 1.
 - `tests/expected-audit.json` — written by `go tool audit update` on the day of the run.
 - `gql/vcx-nestjs.*.json` — the snapshots, with their source commit.
 
@@ -61,5 +61,7 @@ Existing coverage intentionally reused:
 Manual verification:
 
 - One interrupted `go tool start` run (AC14, AC18), recorded.
-- One `find` of the run's temporary directory during a run (AC15).
+- One `find` of the run's temporary directory during a run (AC15): the three files under `tls/`, and, the engines' own files aside, no other certificate or key of the lab's.
 - One failing run of each negative case of AC2 and AC9.
+- One run of ADR-001's proof (AC1), in a scratch checkout that is never committed, with `go version -m` of both binaries recorded.
+- One `coverage check` over the committed catalogue, exiting 1 (AC16), recorded.

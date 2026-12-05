@@ -23,10 +23,11 @@
 
 Resolve these before code is written. Log each answer in the run log.
 
-- **OQ-1** — A1 — modules, `GOWORK=off`, `main` per service module (blocks Phase 1).
-- **OQ-2** — A3 — the `tool` certificate's key written for a person (AC15, AC18).
-- **OQ-3** — A6 — parity against a snapshot (Phase 5).
-- **OQ-4** — A7 — the companion PR on VCX-nestjs (Phase 7).
+- **OQ-1** — A1 — modules, `GOWORK=off`, `main` per service module (blocks Phase 1). **Resolved 2026-12-04:** the owner approved the default ("for the rest I approve"); [ADR-001](../../architecture/decisions/ADR-001-go-modules-one-per-service.md) is decided, and D-1 stands as written.
+- **OQ-2** — A3 — the `tool` certificate's key written for a person (AC15, AC18). **Resolved 2026-12-04:** approved. The launcher writes the authority's certificate and one client certificate and key named `tool`, fake and made for the run, to its temporary directory, and removes them at stop ([D-9](02-decisions-and-rules.md#d-9--authority-and-secrets-handed-on-a-pipe), AC15).
+- **OQ-3** — A6 — parity against a snapshot (Phase 5). **Resolved 2026-12-04:** approved. Parity is against a committed snapshot of VCX-nestjs's introspection result and route list, its source commit in the file, made by a tool from a VCX-nestjs started on other ports ([D-5](02-decisions-and-rules.md#d-5--the-schema-from-a-snapshot)).
+- **OQ-4** — A7 — the companion PR on VCX-nestjs (Phase 7). **Resolved 2026-12-04:** approved. Step 1's lead opens a companion pull request on VCX-nestjs that adds the five fields to its schema and `top10_2025` to its 77 entries; VCX-go's schema is the superset until it merges ([D-12](02-decisions-and-rules.md#d-12--the-companion-change-to-vcx-nestjs)).
+- **OQ-5** — the shape of two of the catalogue's five new fields (blocks Phase 7). [ADR-008](../../architecture/decisions/ADR-008-owasp-dual-mapping.md) says `span` is an array, `["store", "rpc"]`, and that `labs` holds `nestjs` or `go`; the catalogue's [§7](../../project/scenario-catalog.md#7-the-catalogue-entry) says `span` is "one of" seven values, its example a string, and that `labs` holds `vcx-nestjs` or `vcx-go`. The companion pull request of OQ-4 puts the same fields into VCX-nestjs's schema, so both labs keep the answer. **Open; a default is proposed:** `span` an array of one or two of [ADR-006](../../architecture/decisions/ADR-006-scanners-semgrep-ce-and-zazzles.md)'s seven values, `direct` only beside another, as ADR-008 says and as nine rows of the catalogue need (`set, direct` in four, `store, rpc` in three, `logic, direct` in two); `labs` the catalogue's `vcx-nestjs` and `vcx-go`, the two repositories' names.
 
 ---
 
@@ -63,10 +64,12 @@ Session start protocol:
 
 ## 12. Agent Implementation Prompt
 
-Paste this into a fresh implementation session, **started after the Step 0 pull request (the plan and these specifications) is merged and the port map is complete**:
+Paste this into a fresh implementation session, **started after the owner has given the greenlight in the `phase-1-foundation` pull request**. By then the specification's revision is the branch's first commit and the draft pull request is open; this prompt repeats neither.
 
 ```text
-You are starting fresh in the worktree at <absolute path of the phase-1-foundation worktree>, created from `main`.
+You are continuing in the worktree at <absolute path of the phase-1-foundation worktree>, on branch
+`phase-1-foundation`, created from `main`. The specification's revision is the branch's first commit
+and its draft pull request to `main` is open; the owner has approved the specification there.
 Your task is to implement Step 1, the foundation of VCX-go.
 
 Specification: .zazz/specifications/001-foundation/README.md
@@ -78,10 +81,15 @@ Companion skills to load: `spec-driven`, `pr-builder`, `doc-check`
 Read AGENTS.md first, then the specification end to end, then the shared run log in full.
 You are the Lead Agent of Step 1, working alone. Add no scenario and no pin.
 
-FIRST COMMIT
-- Revise this specification against what is now on `main` (the merged Step 0, the port map, and the owner's answers in the ambiguities note). Commit it as the
-  first commit on the branch, push, and open the pull request to `main` as a draft. Wait for the
-  Deliverable Owner's greenlight in the PR before writing code.
+THE GREENLIGHT
+- The greenlight is in the pull request. Read it first, with every change the owner asked for there.
+  A change to the contract is made in the specification, in place, with an entry in §13, before
+  any code depends on it.
+- The worktree is the one the revision was made in. `.zazz/ephemeral/` is ignored by Git, so the
+  run log exists there and nowhere else. If the worktree or its run log is missing, stop and say so
+  before writing anything.
+- If the pull request does not carry the greenlight, stop after step 1 of the order of work and say
+  so. No code is written, and the specification is not revised a second time.
 
 TRACKING SYSTEM
 - Local run log only. Keep the run log and the PR's evidence current.
@@ -112,8 +120,8 @@ NON-NEGOTIABLE RULES
 
 ORDER OF WORK
 1. Read the specification, run log, required docs and code references.
-2. Revise and commit the specification; open the draft PR; wait for the greenlight.
-3. Resolve OQs.
+2. Read the greenlight in the pull request, and make in the specification each change the owner asked for there.
+3. Resolve OQs: record in the run log each answer the pull request gives, OQ-5's among them. One it leaves open stops the work (halt condition 1).
 4. Review ACs (§6) and Test Strategy (§7); start with the TDD entry point in §8.
 5. Confirm the implementation still matches the approved review shape in §3.
 6. Execute the specification's phases.

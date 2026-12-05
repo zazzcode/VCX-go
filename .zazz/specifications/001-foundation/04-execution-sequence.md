@@ -59,7 +59,7 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 
 **Phase 7: Ground truth, collections, CI, docs**
 
-7.1. `catalog/` and `tools/{scenario,audit,coverage,size}` (AC16).
+7.1. `catalog/` (two fields of its schema as [OQ-5](05-completion-and-prompt.md#10-open-questions) is answered) and `tools/{scenario,audit,coverage,size}` (AC16).
 7.2. The companion PR on VCX-nestjs (D-12).
 7.3. `postman/` and the Newman script (AC17).
 7.4. CI (AC19).
@@ -70,10 +70,18 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 
 ```text
 go.mod                      # root: tool directives, tools/, tests/
-internal/<lib>/go.mod       # seven shared modules
+internal/<lib>/go.mod       # seven shared modules, their files as the port map names them (D-14)
 proto/go.mod                # common/v1 + <service>/v1, generated code beside
 <service>/go.mod            # replace ../internal/<lib>, replace ../proto
 <service>/cmd/<service>/main.go
+<service>/internal/server/  # the gRPC server; server.go holds New
+<service>/internal/api/     # the handlers, methods of *api.Server, one per RPC
+<service>/internal/store/   # the store, seeded at start
 <service>/test/             # integration tag
-gateway/graph/generated/    # gqlgen output, committed
+gateway/server/             # the HTTP listener and the GraphQL server; each hardened value in a file of its own
+gateway/graph/              # a resolver's code in its domain file; generated/ is gqlgen's, committed
+gateway/rest/               # the REST handlers
+gateway/clients/            # the three gRPC clients; graph_call.go and rest_call.go
 ```
+
+The packages and files are the port map's for everything it names, as [D-14](02-decisions-and-rules.md#d-14--the-skeleton-sits-where-the-port-map-puts-it) says: Step 1 lays the safe side where Step 2 will find it.
