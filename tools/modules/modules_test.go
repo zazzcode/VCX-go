@@ -1,6 +1,8 @@
 package modules
 
 import (
+	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -38,7 +40,7 @@ func TestFindListsTheRootFirstThenTheOthersByPath(t *testing.T) {
 		".hidden/go.mod":    "module example.invalid/hidden\n\ngo 1.27\n",
 		"docs/readme.md":    "not a module\n",
 	})
-	list, err := Find(dir)
+	list, err := Find(t.Context(), dir)
 	if err != nil {
 		t.Fatalf("Find: %v", err)
 	}
@@ -57,18 +59,33 @@ func TestFindListsTheRootFirstThenTheOthersByPath(t *testing.T) {
 }
 
 func TestReadRefusesADirectoryWithoutAGoMod(t *testing.T) {
-	if _, err := Read(t.TempDir()); err == nil {
+	if _, err := Read(t.Context(), t.TempDir()); err == nil {
 		t.Errorf("Read answered a module for a directory with no go.mod")
 	}
-	if _, err := Find(t.TempDir()); err == nil {
+	if _, err := Find(t.Context(), t.TempDir()); err == nil {
 		t.Errorf("Find answered modules for a directory with no go.mod")
+	}
+}
+
+func TestACallWhoseContextHasEndedIsRefused(t *testing.T) {
+	// The context comes first in Find and Read: a call whose context has ended answers that error, before the walk
+	// starts and before the go command runs. It is the context's error itself, so that a caller can tell it from a fault.
+	// The tree given to Find holds no go.mod, so that nothing Read answers can stand in for the walk's own answer.
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := Find(ctx, tree(t, map[string]string{"docs/readme.md": "not a module\n"})); !errors.Is(err, context.Canceled) {
+		t.Errorf("Find with a context that has ended: %v; context.Canceled was expected in it", err)
+	}
+	dir := tree(t, map[string]string{"go.mod": "module example.invalid/a\n\ngo 1.27\n"})
+	if _, err := Read(ctx, dir); !errors.Is(err, context.Canceled) {
+		t.Errorf("Read with a context that has ended: %v; context.Canceled was expected in it", err)
 	}
 }
 
 func TestReadSaysWhatTheGoCommandSaysOfABrokenGoMod(t *testing.T) {
 	// A go.mod the go command cannot parse is refused with the command's own line, which names the fault.
 	dir := tree(t, map[string]string{"go.mod": "module example.invalid/a\n\ngo 1.27\n\nrequire github.com/example/one v2\n"})
-	_, err := Read(dir)
+	_, err := Read(t.Context(), dir)
 	if err == nil || !strings.Contains(err.Error(), `version "v2.0.0" invalid: should be v0 or v1, not v2`) {
 		t.Errorf("Read of a broken go.mod: %v; the go command's line was expected in it", err)
 	}

@@ -56,13 +56,13 @@ func repository(t *testing.T) string {
 func modulesOf(t *testing.T) []moduleOf {
 	t.Helper()
 	root := repository(t)
-	list, err := modules.Find(root)
+	list, err := modules.Find(t.Context(), root)
 	if err != nil {
 		t.Fatalf("the repository's modules: %v", err)
 	}
 	var found []moduleOf
 	for _, module := range list {
-		mod, err := modules.Read(module.Dir(root))
+		mod, err := modules.Read(t.Context(), module.Dir(root))
 		if err != nil {
 			t.Fatalf("%s: %v", module.Path, err)
 		}
@@ -130,7 +130,7 @@ func TestEveryModuleIsBuiltAlone(t *testing.T) {
 					t.Errorf("replaces %s with %s, a directory outside the repository", replace.Old.Path, replace.New.Path)
 					continue
 				}
-				local, err := modules.Read(dir)
+				local, err := modules.Read(t.Context(), dir)
 				if err != nil || local.Module.Path != replace.Old.Path {
 					t.Errorf("replaces %s with %s, which is not a module of that path: %v", replace.Old.Path, replace.New.Path, err)
 				}

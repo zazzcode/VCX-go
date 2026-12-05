@@ -39,15 +39,15 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	if len(args) < 2 || args[0] != "--" {
 		return errors.New("usage: go tool each -- <command> [argument...]")
 	}
-	root, err := rootDirectory()
+	root, err := rootDirectory(ctx)
 	if err != nil {
 		return err
 	}
-	list, err := modules.Find(root)
+	list, err := modules.Find(ctx, root)
 	if err != nil {
 		return err
 	}
-	program, err := resolve(root, args[1], args[2:])
+	program, err := resolve(ctx, root, args[1], args[2:])
 	if err != nil {
 		return err
 	}
@@ -93,19 +93,23 @@ type program struct {
 	args []string
 }
 
-// resolve finds what runs: the go command as `go`; a tool of the root module as the binary `go tool -n` names; anything
-// else on the path.
-func resolve(root, name string, args []string) (program, error) {
+// resolve finds what runs: the go command as `go`; a tool of the root module as the binary `go tool -n` names, asked by
+// a command that is the context's; anything else on the path. A context that has ended is answered with its error, and
+// nothing is looked for on the path.
+func resolve(ctx context.Context, root, name string, args []string) (program, error) {
 	p := program{name: name, args: args}
 	if name == "go" {
 		p.path = name
 		return p, nil
 	}
-	tool := exec.Command("go", "tool", "-n", name)
+	tool := exec.CommandContext(ctx, "go", "tool", "-n", name)
 	tool.Dir, tool.Env = root, append(os.Environ(), "GOWORK=off")
 	if out, err := tool.Output(); err == nil && len(bytes.Fields(out)) == 1 {
 		p.path = string(bytes.Fields(out)[0])
 		return p, nil
+	}
+	if err := ctx.Err(); err != nil {
+		return p, err
 	}
 	if path, err := exec.LookPath(name); err == nil {
 		p.path = path
@@ -115,8 +119,12 @@ func resolve(root, name string, args []string) (program, error) {
 }
 
 // rootDirectory is the directory of the root module: from the working directory, the nearest that holds a go.mod, and
-// then the topmost such directory above it, since a module does not nest in another.
-func rootDirectory() (string, error) {
+// then the topmost such directory above it, since a module does not nest in another. A context that has ended is
+// answered with its error before the file system is read.
+func rootDirectory(ctx context.Context) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
 	dir, err := os.Getwd()
 	if err != nil {
 		return "", err

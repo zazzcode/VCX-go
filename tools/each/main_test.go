@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -12,13 +13,26 @@ import (
 	"github.com/zazzcode/VCX-go/tools/modules"
 )
 
+func TestACallWhoseContextHasEndedIsRefused(t *testing.T) {
+	// The context comes first in rootDirectory and resolve: a call whose context has ended answers that error, before the
+	// file system is read and before `go tool -n` is asked or anything is looked for on the path.
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := rootDirectory(ctx); !errors.Is(err, context.Canceled) {
+		t.Errorf("rootDirectory with a context that has ended: %v; context.Canceled was expected in it", err)
+	}
+	if _, err := resolve(ctx, t.TempDir(), "gofmt", nil); !errors.Is(err, context.Canceled) {
+		t.Errorf("resolve with a context that has ended: %v; context.Canceled was expected in it", err)
+	}
+}
+
 func TestEveryModuleAnswersWithGOWORKOff(t *testing.T) {
 	// In the repository itself: `go env GOWORK` answers "off" once for every module, and each is named before it runs.
-	root, err := rootDirectory()
+	root, err := rootDirectory(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
-	list, err := modules.Find(root)
+	list, err := modules.Find(t.Context(), root)
 	if err != nil {
 		t.Fatal(err)
 	}

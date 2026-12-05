@@ -5,6 +5,7 @@ package modules
 
 import (
 	"cmp"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -44,11 +45,14 @@ func (m Module) IsService() bool {
 }
 
 // Find lists the modules under root: the root first, then the others by path. A directory whose name starts with a dot
-// is not entered.
-func Find(root string) ([]Module, error) {
+// is not entered. The walk ends with the context's error when the context does.
+func Find(ctx context.Context, root string) ([]Module, error) {
 	root = filepath.Clean(root)
 	var list []Module
 	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		switch {
 		case err != nil:
 			return err
@@ -60,7 +64,7 @@ func Find(root string) ([]Module, error) {
 		if _, err := os.Stat(filepath.Join(path, "go.mod")); err != nil {
 			return nil
 		}
-		mod, err := Read(path)
+		mod, err := Read(ctx, path)
 		if err != nil {
 			return err
 		}
@@ -123,11 +127,11 @@ type GoMod struct {
 	Tool      []Tool
 }
 
-// Read runs `go mod edit -json` in a module's directory, with GOWORK=off, and decodes what it prints. A go.mod the go
-// command cannot read is named with what the command says of it.
-func Read(dir string) (GoMod, error) {
+// Read runs `go mod edit -json` in a module's directory, with GOWORK=off, and decodes what it prints. The command is the
+// context's and ends when the context does. A go.mod the go command cannot read is named with what the command says of it.
+func Read(ctx context.Context, dir string) (GoMod, error) {
 	var mod GoMod
-	cmd := exec.Command("go", "mod", "edit", "-json")
+	cmd := exec.CommandContext(ctx, "go", "mod", "edit", "-json")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOWORK=off")
 	out, err := cmd.Output()
