@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"strconv"
 	"time"
 
 	"github.com/zazzcode/VCX-go/internal/labconfig"
@@ -27,8 +28,12 @@ import (
 	"google.golang.org/grpc/health/grpc_health_v1"
 )
 
-// engineVar is the setting that names the engine's address the stand-in was given.
-const engineVar = "STANDIN_ENGINE"
+// The stand-in's two settings: the address of the engine it was given, and how long to wait before it listens, as a
+// service that opens its store slowly does.
+const (
+	engineVar = "STANDIN_ENGINE"
+	delayVar  = "STANDIN_DELAY"
+)
 
 // table is the stand-in's caller table, as a service's is: the health probe is the launcher's, and the Lab service's
 // methods are the gateway's alone, with the run's token.
@@ -68,7 +73,16 @@ func run() error {
 			return fmt.Errorf("%s is %q: %w", engineVar, engine, err)
 		}
 	}
-	addr := cfg.Registry.Addr(labconfig.Service(material.Name))
+	if wait := values[delayVar]; wait != "" {
+		delay, err := time.ParseDuration(wait)
+		if err != nil {
+			return fmt.Errorf("%s is %q: %w", delayVar, wait, err)
+		}
+		time.Sleep(delay)
+	}
+	// Where it listens: the port the registry gives it, on the loopback and nowhere else.
+	port := strconv.Itoa(cfg.Registry[labconfig.Service(material.Name)].Port)
+	addr := net.JoinHostPort(labconfig.Loopback, port)
 	listener, err := net.Listen("tcp", addr)
 	if err != nil {
 		return fmt.Errorf("listening on %s: %w", addr, err)

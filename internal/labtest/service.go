@@ -58,14 +58,17 @@ func root() string {
 	return filepath.Clean(filepath.Join(filepath.Dir(file), "..", ".."))
 }
 
-// launch starts the service: a port nothing holds, on the loopback, is chosen for it and given in its settings; its
-// own settings are added; and it is started by the run, which gives it its material and the secrets on a pipe. Then
-// it is waited for until it serves.
-func (h *Harness) launch(ctx context.Context, bin string) error {
-	port, err := launcher.FreePort()
-	if err != nil {
-		return err
+// launch starts the service: a port nothing holds, on the loopback, is chosen for it when none is given, and it is
+// given in its settings; its own settings are added; and it is started by the run, which gives it its material and
+// the secrets on a pipe. Then it is waited for until it serves, and the test's clients are made.
+func (h *Harness) launch(ctx context.Context, bin string, port int) error {
+	var err error
+	if port < 0 {
+		if port, err = launcher.FreePort(); err != nil {
+			return err
+		}
 	}
+	h.port = port
 	variable := strings.ToUpper(string(h.service.Name)) + "_PORT"
 	values := labconfig.Values{variable: strconv.Itoa(port)}
 	if h.service.Settings != nil {
@@ -92,7 +95,10 @@ func (h *Harness) launch(ctx context.Context, bin string) error {
 	if err != nil {
 		return err
 	}
-	return h.serving(ctx)
+	if err := h.serving(ctx); err != nil {
+		return err
+	}
+	return h.makeClients()
 }
 
 // serving waits until the service answers, to grpc.health.v1 and over mutual TLS, that it serves: the harness's

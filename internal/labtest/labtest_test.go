@@ -15,11 +15,15 @@ import (
 	"github.com/zazzcode/VCX-go/internal/labconfig"
 	"github.com/zazzcode/VCX-go/internal/labtls"
 	"github.com/zazzcode/VCX-go/internal/launcher"
+	commonv1 "github.com/zazzcode/VCX-go/proto/common/v1"
 	"google.golang.org/grpc/health/grpc_health_v1"
 )
 
-// engineVar is the stand-in's setting that names the engine's address it was given: the stand-in's own, written here.
-const engineVar = "STANDIN_ENGINE"
+// The stand-in's two settings, the stand-in's own, written here.
+const (
+	engineVar = "STANDIN_ENGINE"
+	delayVar  = "STANDIN_DELAY"
+)
 
 // standIn is the stand-in, started under the name of accounts and given the engine named, when there is one.
 func standIn(engine launcher.Engine) Service {
@@ -59,6 +63,10 @@ func TestTheHarnessStartsAServiceWithItsEngineAndStopsIt(t *testing.T) {
 			if !alive(h.Pid()) {
 				t.Fatalf("the service, pid %d, is not running", h.Pid())
 			}
+			// The listener is the loopback's alone: no other address of this machine reaches the port.
+			if elsewhere := heardElsewhere(t, port); len(elsewhere) > 0 {
+				t.Errorf("the service is reached on %q, and not on the loopback alone", elsewhere)
+			}
 			// A socket of MySQL's is named under the harness's directory, and a socket's path is short.
 			if len(filepath.Join(h.dir, "mysql", "mysql.sock")) > 104 {
 				t.Errorf("the harness's directory %s is too long for a socket's path", h.dir)
@@ -77,6 +85,15 @@ func TestTheHarnessStartsAServiceWithItsEngineAndStopsIt(t *testing.T) {
 			}
 			if host, _, _ := net.SplitHostPort(h.Engine()); host != labconfig.Loopback {
 				t.Errorf("the engine listens on %s, not on the loopback", h.Engine())
+			}
+			// The service was given its engine's address, and reaches it: Lab/Health names the store by it.
+			lab, err := commonv1.NewLabClient(h.Gateway()).Health(h.AsGateway(t.Context()), &commonv1.HealthRequest{})
+			if err != nil {
+				t.Fatalf("the gateway's call to Lab/Health: %v", err)
+			}
+			if len(lab.Entries) != 2 || lab.Entries[0].GetName() != "accounts" || lab.Entries[1].GetName() != h.Engine() ||
+				lab.Entries[1].GetStatus() != commonv1.ServingStatus_SERVING_STATUS_SERVING {
+				t.Errorf("Lab/Health answers %v, not the stand-in and the store at %s, both serving", lab.Entries, h.Engine())
 			}
 			for _, made := range []string{string(engine), "service"} {
 				if _, err := os.Stat(filepath.Join(h.dir, made)); err != nil {
@@ -180,6 +197,68 @@ func TestOnlyAServiceIsStarted(t *testing.T) {
 	if have := dirs(t); strings.Join(have, "\n") != strings.Join(before, "\n") {
 		t.Errorf("after the refused starts the temporary directory holds %q, and held %q before", have, before)
 	}
+}
+
+// TestTheHarnessWaitsUntilTheServiceServes: Start answers only when the service listens. The stand-in is told to wait
+// first, and one connection made at once after Start must open.
+func TestTheHarnessWaitsUntilTheServiceServes(t *testing.T) {
+	service := standIn("")
+	service.Settings = func(string) labconfig.Values { return labconfig.Values{delayVar: "600ms"} }
+	began := time.Now()
+	h, err := Start(t.Context(), service, Options{})
+	if err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		if err := h.Close(ctx); err != nil {
+			t.Errorf("the test's end closed the harness and got %v", err)
+		}
+	})
+	if took := time.Since(began); took < 600*time.Millisecond {
+		t.Errorf("Start answered after %s, before the stand-in could listen", took)
+	}
+	dialer := net.Dialer{Timeout: 100 * time.Millisecond}
+	if conn, err := dialer.Dial("tcp", h.Addr()); err != nil {
+		t.Errorf("the service is not listening when Start has answered: %v", err)
+	} else {
+		_ = conn.Close()
+	}
+}
+
+// TestTheServiceIsBuiltWithGOWORKOff: a workspace named by the environment is ignored by the harness's build, which
+// is made with GOWORK=off. A workspace that is not there fails every other build of the module.
+func TestTheServiceIsBuiltWithGOWORKOff(t *testing.T) {
+	t.Setenv("GOWORK", filepath.Join(t.TempDir(), "nowhere.work"))
+	started(t)
+}
+
+// heardElsewhere tries the port on every address of this machine that is not the loopback's, and lists those that
+// reach it.
+func heardElsewhere(t *testing.T, port string) []string {
+	t.Helper()
+	addresses, err := net.InterfaceAddrs()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var tried int
+	var reached []string
+	for _, one := range addresses {
+		ipnet, ok := one.(*net.IPNet)
+		if !ok || ipnet.IP.IsLoopback() {
+			continue
+		}
+		tried++
+		addr := net.JoinHostPort(ipnet.IP.String(), port)
+		dialer := net.Dialer{Timeout: 300 * time.Millisecond}
+		if conn, err := dialer.Dial("tcp", addr); err == nil {
+			_ = conn.Close()
+			reached = append(reached, addr)
+		}
+	}
+	t.Logf("the port tried on %d addresses of this machine that are not the loopback's", tried)
+	return reached
 }
 
 // toBeHad says whether a real engine can be had on this machine, from the machine's cache or from its publisher. When

@@ -20,6 +20,7 @@ import (
 	"github.com/zazzcode/VCX-go/internal/labnet"
 	"github.com/zazzcode/VCX-go/internal/labtls"
 	"github.com/zazzcode/VCX-go/internal/launcher"
+	"google.golang.org/grpc"
 )
 
 // A Service is what the harness needs to start one service of the lab.
@@ -51,12 +52,18 @@ type Options struct {
 type Harness struct {
 	service Service
 	dir     string // short, and the harness's own: the service's binary and the run's directory are in it
+	bin     string // the service's binary, built once: the restart starts it again
+	port    int
 	addr    string
 	engine  string // where the service's engine listens; "" when it has none
 	run     *launcher.Run
 	proc    *launcher.Process
 	record  *labnet.Recorder
 	dialer  *labnet.Dialer
+	// What a test calls the service with, made once the service serves and again after a restart.
+	gateway  *grpc.ClientConn
+	tool     *grpc.ClientConn
+	expected bool // the test declared that it expects the service to stop
 }
 
 // Start builds the service, starts its engine, starts the service and waits until it answers that it serves, over
@@ -104,7 +111,8 @@ func (h *Harness) begin(ctx context.Context, o Options) error {
 		}
 		h.engine = engines[0].Addr
 	}
-	return h.launch(ctx, bin)
+	h.bin = bin
+	return h.launch(ctx, bin, -1)
 }
 
 // Addr is where the service listens: 127.0.0.1 and the port the harness chose for it.
@@ -127,6 +135,10 @@ func (h *Harness) Pid() int {
 // error with ErrEnded; a process that had to be killed, with ErrKilled. A second call has nothing left to do.
 func (h *Harness) Close(ctx context.Context) error {
 	var errs []error
+	if h.expected && h.proc != nil {
+		errs = append(errs, h.proc.Stop(ctx))
+	}
+	errs = append(errs, h.closeClients()...)
 	if h.run != nil {
 		errs = append(errs, h.run.Stop(ctx))
 	}
