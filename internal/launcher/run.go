@@ -190,6 +190,12 @@ func (r *Run) Material(name labtls.Name) (*labtls.Material, error) {
 	return material, nil
 }
 
+// InternalToken is the run's token of the system, which a gateway sends in the x-internal-token metadata. It is for
+// whoever holds the run in process, as the harness does to call as the gateway; it is never written anywhere.
+func (r *Run) InternalToken() []byte {
+	return []byte(r.secrets[labconfig.InternalTokenVar])
+}
+
 // Stop ends the run. The processes are stopped in the reverse of the order they were started, each told to end and
 // waited for, as service-communication section 11 orders them; then what the run made in its directory is removed,
 // the engines' data and a person's files, and the directory itself when the run made it. The error joins what went

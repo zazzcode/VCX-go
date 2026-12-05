@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/zazzcode/VCX-go/internal/labconfig"
+	"github.com/zazzcode/VCX-go/internal/labnet"
 )
 
 // StartTimeout is how long an engine is given from its start until it listens. A variable for a test to shorten.
@@ -38,7 +39,7 @@ func (i *Instance) Process() *Process {
 // pid file outside its directory. An engine that ends before it listens, or that does not listen in StartTimeout, is
 // stopped and named, with the last of what it wrote.
 func startEngine(ctx context.Context, r Release, bin string, dir string, out io.Writer) (*Instance, error) {
-	port, err := freePort()
+	port, err := FreePort()
 	if err != nil {
 		return nil, err
 	}
@@ -87,11 +88,16 @@ func initialize(bin, data string, out io.Writer) error {
 	return nil
 }
 
-// listen waits until the engine accepts a connection on its address, until it ends, or until ctx is done.
+// listen waits until the engine accepts a connection on its address, until it ends, or until ctx is done. The
+// connection is made with the lab's dialer, as every dial is, and reaches that one address.
 func (i *Instance) listen(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, StartTimeout)
 	defer cancel()
-	dialer := &net.Dialer{Timeout: 250 * time.Millisecond}
+	origin, err := labnet.OriginsOf(i.Addr)
+	if err != nil {
+		return err
+	}
+	dialer := labnet.NewRecorder().Dialer(origin...)
 	for {
 		conn, err := dialer.DialContext(ctx, "tcp", i.Addr)
 		if err == nil {
@@ -108,12 +114,12 @@ func (i *Instance) listen(ctx context.Context) error {
 	}
 }
 
-// freePort is a port nothing holds on the loopback: a listener is opened on 127.0.0.1:0 to learn it and closed at
-// once, for the engine to open its own listener on it.
-func freePort() (int, error) {
+// FreePort is a port nothing holds on the loopback: a listener is opened on 127.0.0.1:0 to learn it and closed at
+// once, for an engine, or a service under test, to open its own listener on it.
+func FreePort() (int, error) {
 	listener, err := net.Listen("tcp", net.JoinHostPort(labconfig.Loopback, "0"))
 	if err != nil {
-		return 0, fmt.Errorf("launcher: no port for an engine: %w", err)
+		return 0, fmt.Errorf("launcher: no free port on the loopback: %w", err)
 	}
 	defer listener.Close()
 	port := listener.Addr().(*net.TCPAddr).Port
