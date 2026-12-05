@@ -161,7 +161,7 @@ On 2026-12-03, by scripts in the session's scratch directory (not committed: Ste
 
 On 2026-12-04, on `phase-0-plan-and-port-map-corrections`, by checks rebuilt under `.zazz/ephemeral/000-plan-and-port-map-checks/` (not committed, as before), after the re-filing:
 
-- **AC2, AC3 and AC6:** as above. The re-filing changed which files the rows name, not which functions, packages or spans, and the counts are read from the specifications' tables.
+- **AC2, AC3 and AC6:** as above. The re-filing changed which files the rows name: the packages and every span are as they were, and so is every function but one sink, `CRYPTO-003`'s, now named as a function; and the counts are read from the specifications' tables.
 - **AC4:** 101 rows, each with a sink and at least one counterpart, every span and CWE equal to its specification's; **no row names a file on both of its sides**; the files with two roles over the four maps are the six [§2](#2-how-to-read-a-row) lists, and no others; every file a row names in its own module is named in its map's §1.
 - **AC5:** the 2025 value of each catalogue row equals the rule's result, and no entry of the catalogue's §7 contradicts a row of its own (the one that did, `GRPC-003`'s, is corrected).
 - **AC8:** every relative link and anchor of the repository's documents resolves, vendored skills excluded as before; no document is 400 lines or more.

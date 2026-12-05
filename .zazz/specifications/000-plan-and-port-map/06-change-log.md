@@ -42,7 +42,7 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 
 **Two changes beyond those the owner approved**, each where it can be dropped alone: the `evaluateAlerts` cell, in a commit of its own, and one row of the notes index. **Seen and left alone, and reported to the owner:** `evaluateAlerts` is listed safe, as the first lab lists it, although `DESER-002`'s sink runs in it; and the 21 moves of OWASP 2025 were not among the defaults the owner approved.
 
-**Verification Impact.** AC2, AC3, AC6 and AC8 are unaffected by the re-filing: it changes which files the rows name, not which functions, packages or spans, and the counts are read from the specifications' tables. AC4 and the §1.d conventions gain one assertion, that no row of the map names a file on both of its sides, and the invariants one more, that no tool subcommand is written in the first lab's script form. AC5 passes once the example carries `A06`. A fresh-context verifier reads the branch again before it is marked ready (§9).
+**Verification Impact.** AC2, AC3, AC6 and AC8 are unaffected by the re-filing: it changes which files the rows name — the packages and every span are as they were, and every function but one sink, `CRYPTO-003`'s, now named as a function — and the counts are read from the specifications' tables. AC4 and the §1.d conventions gain one assertion, that no row of the map names a file on both of its sides, and the invariants one more, that no tool subcommand is written in the first lab's script form. AC5 passes once the example carries `A06`. A fresh-context verifier reads the branch again before it is marked ready (§9).
 
 ---
 
