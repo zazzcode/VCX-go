@@ -142,6 +142,7 @@ func serve(t *testing.T, archives map[string][]byte) (Source, *int) {
 	reads := new(int)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		*reads++
+		noteAs("source", "served", r.URL.Path)
 		http.FileServer(http.Dir(dir)).ServeHTTP(w, r)
 	}))
 	t.Cleanup(server.Close)
