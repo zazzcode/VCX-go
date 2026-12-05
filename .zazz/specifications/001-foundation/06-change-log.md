@@ -45,6 +45,20 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 
 **Verification Impact.** No acceptance criterion changes: AC16's "without `span`" asks presence, not shape. Phase 7.1 no longer waits on a question, and halt condition 1 no longer stops the work. AC21 counts ten files. Of the entry below's "seen on `main`": `requirements.md` FR-7.8 and `service-communication.md` §4 are corrected, by pull request #4; the rest stands. One sentence of that entry reads too widely, and stays as it is, being dated: of `tools/each pins` and of 004's checks in `tests/modules_test.go` it says "neither of which this specification plans". Step 1 creates that file in Phase 1.1, for AC1 and AC2 ([§7](03-criteria-and-tests.md#7-test-strategy)). What this specification does not plan is the `pins` check and 004's checks in that file, and 004's scope adds neither; the finding stands as narrowed here.
 
+### 2026-12-05 — The greenlight given: "Approved"
+
+**Source.** The owner's word, in the pull request, read before any code was written: the comment on [#3](https://github.com/zazzcode/VCX-go/pull/3#issuecomment-7439299703) by `zazzcode`, created 2026-12-05T14:06:49Z and not edited since, its body "Approved". A comment, id 7439299703, and not a review: the pull request carries none. It was written with the head at `bf9eff2`, the revision the two entries above describe, and it asks for no change.
+
+**Changed Sections.** [README](README.md) (review artifact, greenlight); this entry; this specification's row in the specifications' [index](../README.md).
+
+**Rationale.** The README's greenlight line and the entry above said that the pull request carried no word of approval. Each was true until that comment, and neither is after it; and a specification whose record said it still waited would have the next session stop, by the guard of [§12](05-completion-and-prompt.md#12-agent-implementation-prompt). The word changes nothing of the contract: it approves it as it stands.
+
+**Summary.** The README's greenlight line names the comment, its author, its time and its text, and says that no code was written before it; its review artifact says the owner marked the pull request ready and approved it there, the same day. The index's row says the same, and that the specification is in implementation. The entry above stays as it is, being dated: its "For the owner" said that, as of that entry, the pull request carried no comment on the five changes the entry of 2026-12-04 put to the owner; this entry is the answer to it.
+
+**For the owner.** Nothing new to decide. The comment drops none of those five changes, so each stands as the body of the specification has it.
+
+**Verification Impact.** No acceptance criterion changes. The work is no longer stopped by halt condition 1 or by §12's guard, and it proceeds from Phase 1 of [§8](04-execution-sequence.md#8-tdd-entry-point--prescriptive-execution-sequence).
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*
