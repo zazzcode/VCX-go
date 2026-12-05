@@ -72,7 +72,7 @@ A command enters `AGENTS.md`, `docs/` or a documentation module only after it ha
 
 ### Approved Review Shape
 
-This specification is approved for one PR, and for one follow-up. The first carries the plan and the port map; it is merged as [#1](https://github.com/zazzcode/VCX-go/pull/1). The second, `phase-0-plan-and-port-map-corrections`, carries the corrections an independent verification found after the merge: the owner approved it on 2026-12-04, as [§13](06-change-log.md#13-implementation-and-review-change-log) records. Implementation must follow this review shape. If implementation surfaces a need to split, stack, combine, or treat the work as a large exception differently than described here, stop for Deliverable Owner sign-off, update the affected specification sections in place, and record the change in §13 before continuing.
+This specification is approved for one PR, and for one follow-up. The first carries the plan and the port map; it is merged as [#1](https://github.com/zazzcode/VCX-go/pull/1). The second, `phase-0-plan-and-port-map-corrections`, carries the corrections an independent verification found after the merge: the owner approved it on 2026-12-04, as [§13](06-change-log.md#13-implementation-and-review-change-log) records, and merged it the same day. A third, `phase-0-a3-answered` ([#4](https://github.com/zazzcode/VCX-go/pull/4)), carries two sentences of the plan that still called an answered question open: it is outside the shape approved on 2026-12-04, and the owner approves it by merging it, or drops it. Implementation must follow this review shape. If implementation surfaces a need to split, stack, combine, or treat the work as a large exception differently than described here, stop for Deliverable Owner sign-off, update the affected specification sections in place, and record the change in §13 before continuing.
 
 **Rationale.** The PR is reviewed as one design: a service specification's counts depend on the port map's functions, the catalogue's 2025 values on its OWASP check, and the deliverable specifications on both.
 
@@ -80,6 +80,7 @@ This specification is approved for one PR, and for one follow-up. The first carr
 
 - The Step 0 PR — the plan and the port map (both written); evidence: the scripts of AC2, AC3 and AC8 and their output.
 - Its follow-up — the corrections of 2026-12-04 and the owner's decisions; evidence: the checks rebuilt under `.zazz/ephemeral/000-plan-and-port-map-checks/` (not committed: Step 0 adds no tool) and three fresh-context reviews.
+- A second follow-up, outside the approved shape — two sentences that still called A3 open; evidence: the same checks, and one fresh-context read of its five files.
 
 ### Strict Scope Constraint
 
@@ -98,6 +99,7 @@ Every file modification lives under `.zazz/`, `.agents/`, `.zcode/`, `AGENTS.md`
 | `.zazz/project/notes/2026-12-03T00-00-00Z_proposal-ambiguities.md` and its row in `.zazz/project/notes/README.md` | Modified | B1, B2, B4 settled; the owner's answers to section A |
 | `.zazz/project/implementation-plan.md`, `.zazz/architecture/decisions/`, `.zazz/architecture/security-model.md` §5, `.zazz/specifications/` (its index, the decisions part of `001` to `002d`, and this specification), `.zcode/agents/service-builder.md` | Modified in the follow-up | The owner's decisions (ADR-001; a twin's own file), the three shared changes a builder makes, and a table of contents where the size rule asks for one |
 | `.zazz/project/project-plan.md`, `.zazz/project/requirements.md`, `.zazz/architecture/testing-strategy.md`, and in `.zazz/architecture/decisions/` ADR-008 and ADR-013 | Modified in the follow-up | 26 tool subcommands written as the deliverable specifications write them, `go tool audit update`, where they kept the first lab's script form of `name:subcommand` |
+| `.zazz/project/requirements.md` FR-7.8, `.zazz/architecture/service-communication.md` §4 | Modified in a third pull request | Two sentences that still called A3 open after the owner had answered it |
 
 ### Out Of Scope
 

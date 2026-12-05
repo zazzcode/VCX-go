@@ -68,7 +68,7 @@ The gateway holds one `*grpc.ClientConn` per service, made at start with `grpc.N
 
 - ECDSA P-256 keys, valid for 24 hours from the start.
 - The launcher hands each child its certificate, its key and the authority's certificate on a pipe at start; nothing is written to disk except what FR-7.8 names.
-- For a person's client, the launcher writes the authority's certificate and the `tool` certificate and key to `<tmp>/vcx-run-<pid>/tls/`, prints the path, and removes it at stop. Whether the `tool` key is written is the open question A3 of the [ambiguities note](../project/notes/2026-12-03T00-00-00Z_proposal-ambiguities.md).
+- For a person's client, the launcher writes the authority's certificate and the `tool` certificate and key to `<tmp>/vcx-run-<pid>/tls/`, prints the path, and removes it at stop. That the `tool` key is written is A3 of the [ambiguities note](../project/notes/2026-12-03T00-00-00Z_proposal-ambiguities.md), approved by the owner on 2026-12-04.
 
 ## 5. The protos
 
