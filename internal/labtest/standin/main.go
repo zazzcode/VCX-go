@@ -80,12 +80,12 @@ func run() error {
 		}
 		time.Sleep(delay)
 	}
-	// Where it listens: the port the registry gives it, on the loopback and nowhere else.
+	// Where it listens: the port the registry gives it, on the loopback and nowhere else. The constant is on the line
+	// that opens the listener, where the repository's measure of the invariant reads it.
 	port := strconv.Itoa(cfg.Registry[labconfig.Service(material.Name)].Port)
-	addr := net.JoinHostPort(labconfig.Loopback, port)
-	listener, err := net.Listen("tcp", addr)
+	listener, err := net.Listen("tcp", net.JoinHostPort(labconfig.Loopback, port))
 	if err != nil {
-		return fmt.Errorf("listening on %s: %w", addr, err)
+		return fmt.Errorf("listening on %s, port %s: %w", labconfig.Loopback, port, err)
 	}
 	chains := rpcauth.NewChains(table, cfg.InternalToken, rpcauth.NewVerifier(cfg.JWTSecret, noSession))
 	server := grpc.NewServer(
