@@ -100,7 +100,7 @@ proto/
 | --- | --- | --- |
 | `authorization` | The client's `Authorization` header | Every service, through `internal/rpcauth` |
 | `cookie` | The client's `Cookie` header | `accounts` (the session and remember cookies) |
-| `x-internal-token` | The run's `INTERNAL_TOKEN`, for the system's calls (reset, health, gateway-only RPCs) | Every service, compared in constant time — except `notifications` (`CRYPTO-004`) |
+| `x-internal-token` | The run's `INTERNAL_SERVICE_TOKEN`, for the system's calls (reset, health, gateway-only RPCs) | Every service, compared in constant time — except `notifications` (`CRYPTO-004`) |
 | `x-forwarded-for` | Never, in the baseline | — |
 | anything else | Never, in the baseline. `GRPC-003`: the REST call helper copies every header | `accounts.Me`, which believes `x-user-id` (`ACCESS-005`) |
 

@@ -73,21 +73,27 @@ The machine has Go 1.27.3 and nothing else of the toolchain on 2026-12-03. Every
 | Concern | Choice | Version |
 | --- | --- | --- |
 | Language | Go | 1.27 (`go 1.27` in every `go.mod`; toolchain `go1.27.3`) |
-| gRPC | `google.golang.org/grpc`, `google.golang.org/protobuf` | Current, except the pinned service ([ADR-013](decisions/ADR-013-vulnerable-pins-and-govulncheck-snapshot.md)) |
-| Protos | `buf` (`github.com/bufbuild/buf/cmd/buf`), `protoc-gen-go`, `protoc-gen-go-grpc` | Step 1 pins the generator pair against the oldest grpc-go a pin needs |
-| Validation | `buf.build/go/protovalidate` | Step 1 |
+| gRPC | `google.golang.org/grpc`, `google.golang.org/protobuf` | `proto/` requires `v1.85.0` and `v1.36.12`, the current releases on 2026-12-05; a service's pin is Step 4's ([ADR-013](decisions/ADR-013-vulnerable-pins-and-govulncheck-snapshot.md)) |
+| Protos | `buf` (`github.com/bufbuild/buf/cmd/buf`), `protoc-gen-go`, `protoc-gen-go-grpc` | `buf` v1.74.0; the generator pair `protoc-gen-go` v1.36.12 and `protoc-gen-go-grpc` v1.6.2, recorded below (Step 1) |
+| Validation | `buf.build/go/protovalidate` | Step 1: the protos' rules are `buf.build/bufbuild/protovalidate`, locked in `proto/buf.lock`; the options package the generated code imports is `v1.36.12-20261204210525-474a40234d2e.2`. The validator itself is first required by a service (Step 2) |
 | GraphQL | `github.com/99designs/gqlgen` | Step 1 |
-| JWT | `github.com/golang-jwt/jwt/v5` (and `v4` in `accounts`, a pin) | Step 1 / Step 4 |
+| JWT | `github.com/golang-jwt/jwt/v5` (and `v4` in `accounts`, a pin) | `internal/rpcauth` requires v5.2.2 (Step 1), the oldest a service pins; `v4` in Step 4 |
 | MongoDB | `go.mongodb.org/mongo-driver/v2` | Step 1 / Step 4 |
 | MySQL | `github.com/go-sql-driver/mysql`, `gorm.io/gorm`, `gorm.io/driver/mysql` | Step 1 |
 | SQLite | `modernc.org/sqlite` | Step 1 |
 | Expressions | `github.com/expr-lang/expr` (`notifications`) | Step 2c / Step 4 |
 | Backtracking regex | `github.com/dlclark/regexp2` (`accounts`, `RE-001`) | Step 2a |
-| Lint | `go vet`; `staticcheck` (`honnef.co/go/tools/cmd/staticcheck`) | Step 1 |
-| Vulnerabilities | `govulncheck` (`golang.org/x/vuln/cmd/govulncheck`) | Step 1 |
-| A person's gRPC client | `grpcurl` (`github.com/fullstorydev/grpcurl/cmd/grpcurl`) | Step 1 |
+| Lint | `go vet`; `staticcheck` (`honnef.co/go/tools/cmd/staticcheck`) | `honnef.co/go/tools` v0.8.2, which prints `staticcheck 2026.2.2` (Step 1) |
+| Vulnerabilities | `govulncheck` (`golang.org/x/vuln/cmd/govulncheck`) | `golang.org/x/vuln` v1.10.0 (Step 1) |
+| A person's gRPC client | `grpcurl` (`github.com/fullstorydev/grpcurl/cmd/grpcurl`) | v1.9.4 (Step 1) |
 | API collections | Newman, through `npx` — the one Node tool | Step 1 |
 | Format | `gofmt` | the toolchain's |
+
+**Recorded by Step 1 on 2026-12-05**, with `go1.27.3`, each version read from its module's `go.mod`:
+
+- **The generator pair** is `protoc-gen-go` v1.36.12 and `protoc-gen-go-grpc` v1.6.2, the root module's tools; `buf` stays at v1.74.0, the newest whose requirement of `google.golang.org/protobuf` is a release. The code the pair generates says it needs grpc-go v1.64.0 or later; it builds with grpc-go v1.79.3, the version [ADR-013](decisions/ADR-013-vulnerable-pins-and-govulncheck-snapshot.md)'s table names for its pin, and with v1.64.0. `proto/` itself requires grpc-go at its current version: at v1.79.3, `govulncheck` lists twenty-two advisories on that module besides the toolchain's own, and a shared module at that version would put them in a baseline that is to hold only what the lab chose. A service cannot therefore pin grpc-go below `proto/`'s requirement; that is for the owner and Step 4 (004's D-2 and D-3).
+- **The commands run from the root**: `go tool buf lint proto` and `go tool buf generate --template proto/buf.gen.yaml proto`. The second leaves a fresh clone unchanged; its plugins are the two scripts in `proto/bin`, each a call of a root tool. The first is STANDARD but for four rules whose shape the names of [service-communication section 5](service-communication.md#5-the-protos) do not take; `proto/buf.yaml` says which.
+- **`govulncheck`** on `proto/` and `internal/rpcauth`, the two modules with a requirement from outside, lists one advisory, the toolchain's own: GO-2026-6859 in `net/http` of `go1.27.3`, fixed in `go1.27.4`.
 
 ## 4. Conventions
 

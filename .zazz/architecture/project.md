@@ -87,7 +87,7 @@ Why three services, why these stores, why no calls between services: unchanged f
 
 ### Configuration
 
-`internal/labconfig` reads a typed environment: the four ports, the engines' cache directory, `JWT_SECRET` and `INTERNAL_TOKEN` (made by the launcher per run), `PARTNER_ORIGINS`, `REDIRECT_ORIGINS`, `WEBHOOK_ALLOWED_ORIGINS`, `AVATAR_ALLOWED_ORIGINS`, and the run's certificates, which the launcher passes to each child on a pipe, never in a file or an environment variable. A process refuses to start on a non-loopback address.
+`internal/labconfig` reads a typed environment: the four ports, the engines' cache directory, `JWT_SECRET` and `INTERNAL_SERVICE_TOKEN` (made by the launcher per run), `PARTNER_ORIGINS`, `REDIRECT_ORIGINS`, `WEBHOOK_ALLOWED_ORIGINS`, `AVATAR_ALLOWED_ORIGINS`, and the run's certificates, which the launcher passes to each child on a pipe, never in a file or an environment variable. A process refuses to start on a non-loopback address.
 
 ### Authentication and authorization
 
