@@ -10,7 +10,8 @@ import (
 )
 
 // Recover turns a panic in a unary handler into a status of codes.Internal, with the lab's detail and none of the panic
-// in it, and logs the panic with its stack. It cannot catch a fatal error (SHARED-003). It is GRPC-008's counterpart.
+// in it, and logs the panic with its stack. It cannot catch a fatal error. It is the hardened counterpart its row of the
+// port map names.
 func Recover(ctx context.Context, req any, _ *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (response any, err error) {
 	defer func() {
 		if r := recover(); r != nil {

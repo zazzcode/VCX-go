@@ -126,8 +126,8 @@ func TestTheChainsRefuseAndAdmit(t *testing.T) {
 }
 
 func TestTheInternalTokenIsComparedInConstantTime(t *testing.T) {
-	// CRYPTO-004's flaw is a comparison of the header with ==. The counterpart's own source is read: the comparison is
-	// subtle.ConstantTimeCompare's, and the header is compared with nothing else.
+	// The counterpart is written against a comparison of the header with ==. The counterpart's own source is read: the
+	// comparison is subtle.ConstantTimeCompare's, and the header is compared with nothing else.
 	source, err := os.ReadFile("internal.go")
 	if err != nil {
 		t.Fatal(err)

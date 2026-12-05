@@ -104,10 +104,10 @@ func TestGuardedReachesOnlyTheOriginsGiven(t *testing.T) {
 }
 
 func TestTheDecisionIsTakenOnTheAddressDialed(t *testing.T) {
-	// SSRF-004's counterpart, without a network. A name whose first answer is a public address, which a guard on the
-	// lookup would let through, and whose second is a receiver of the lab on the loopback. The client asks once, and
-	// decides where it dials: the public address is no origin, so the dial is refused there; the receiver is never
-	// reached, and the second answer is never asked for.
+	// The decision of control, the hardened counterpart its row of the port map names, without a network. A name whose
+	// first answer is a public address, which a guard on the lookup would let through, and whose second is a receiver of
+	// the lab on the loopback. The client asks once, and decides where it dials: the public address is no origin, so the
+	// dial is refused there; the receiver is never reached, and the second answer is never asked for.
 	receiver := listen(t, nil)
 	record := NewRecorder()
 	dialer := record.Dialer(receiver.origin)
