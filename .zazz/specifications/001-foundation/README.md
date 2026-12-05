@@ -7,18 +7,18 @@
 **Project Owner:** @zazzcode
 **Deliverable Owner:** @zazzcode
 **Delivery topology:** single-deliverable branch
-**Review artifact:** one PR for this specification and its implementation, opened as a draft from the specification's first commit
+**Review artifact:** one PR for this specification and its implementation ([#3](https://github.com/zazzcode/VCX-go/pull/3)), opened as a draft from the specification's first commit and marked ready for review by the owner on 2026-12-05
 **Approved review shape:** one PR
 **Decomposition rationale:** one PR, because nothing in it can be reviewed on its own: a shared module is only proven by the service that uses it, a service only by the gateway that calls it, the launcher only by the four processes it starts. The PR body groups the diff by area so each area can be reviewed separately. Rejected: sibling PRs per module, a stack
 **Integration branch:** `main` (confirmed: VCX-go's only long-lived branch)
 **Merge policy:** PR review required — agents commit/push feature branches only; the owner merges
-**Drafted:** 2026-12-03, on `phase-0-plan-and-port-map`. Revised 2026-12-04 as the first commit of `phase-1-foundation`, against `main` at `f415f90`: the merged Step 0 with its follow-up, the port map as it was re-filed that day, and the owner's answers of that day to the ambiguities note. [§13](06-change-log.md#13-implementation-and-review-change-log) says what the revision changed and why.
+**Drafted:** 2026-12-03, on `phase-0-plan-and-port-map`. Revised 2026-12-04 as the first commit of `phase-1-foundation`, against `main` at `f415f90`: the merged Step 0 with its follow-up, the port map as it was re-filed that day, and the owner's answers of that day to the ambiguities note. [§13](06-change-log.md#13-implementation-and-review-change-log) says what the revision changed and why. Revised again on 2026-12-05, for the owner's answer to OQ-5, with `main` at `2e95588` merged into the branch.
 **Shared run log:** `.zazz/ephemeral/001-foundation-run-log.md` (local only, ignored by Git) (Foundation section).
 **Execution tracking:** local run log only. `AGENTS.md` records that the repository has no work tracker
 **Implementation coordination:** Lead Agent working alone; the four services are Step 2, one builder each, after this PR lands
 **Companion skills for implementation:** `spec-driven`, `pr-builder`, `doc-check`
 
-**Greenlight.** Not given yet. Drafted with the plan on `phase-0-plan-and-port-map`, revised as the first commit of `phase-1-foundation`, and awaiting the owner's approval in that branch's pull request, where [OQ-5](05-completion-and-prompt.md#10-open-questions) is also put to them. That approval is the greenlight to implement: no code is written before it.
+**Greenlight.** The owner's word, in the pull request. On 2026-12-05 the owner answered [OQ-5](05-completion-and-prompt.md#10-open-questions) and marked the pull request ready for review; as of that date it carries no comment or review that says whether the revision is approved to implement. No code is written before that word.
 
 ---
 

@@ -59,7 +59,7 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 
 **Phase 7: Ground truth, collections, CI, docs**
 
-7.1. `catalog/` (two fields of its schema as [OQ-5](05-completion-and-prompt.md#10-open-questions) is answered) and `tools/{scenario,audit,coverage,size}` (AC16).
+7.1. `catalog/` (its schema's two fields as [OQ-5](05-completion-and-prompt.md#10-open-questions) was answered) and `tools/{scenario,audit,coverage,size}` (AC16).
 7.2. The companion PR on VCX-nestjs (D-12).
 7.3. `postman/` and the Newman script (AC17).
 7.4. CI (AC19).

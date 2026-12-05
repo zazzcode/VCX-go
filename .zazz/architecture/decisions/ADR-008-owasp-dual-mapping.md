@@ -33,8 +33,8 @@ Added to VCX-nestjs's schema in a companion change, so one schema serves both la
 | Field | Holds |
 | --- | --- |
 | `owasp.top10_2025` | The 2025 category, beside the 2021 one |
-| `span` | An array from the key of [ADR-006](ADR-006-scanners-semgrep-ce-and-zazzles.md): `["store", "rpc"]` |
-| `labs` | The labs a scenario is built in: `["nestjs", "go"]`, `["go"]` |
+| `span` | An array of one or two values from the key of [ADR-006](ADR-006-scanners-semgrep-ce-and-zazzles.md): `["store", "rpc"]`; `direct` only beside another |
+| `labs` | The labs a scenario is built in: `["vcx-nestjs", "vcx-go"]`, `["vcx-go"]` |
 | `formerly` | The ID an operation carried in the other lab: `"PROTO-002"` |
 | `status: "not-ported"` with `reason` | An ID the other lab has and this one does not build |
 
