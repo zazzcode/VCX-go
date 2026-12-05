@@ -110,7 +110,8 @@ func standInEngine() int {
 		standInEnds(false)
 		return 0
 	}
-	listener, err := net.Listen("tcp", net.JoinHostPort(bind, given["--port"]))
+	// It listens where it was told to, which the rules above made the loopback; the constant is on the line.
+	listener, err := net.Listen("tcp", net.JoinHostPort(labconfig.Loopback, given["--port"]))
 	if err != nil {
 		noteAs(engine, "refused", err.Error())
 		return 2
