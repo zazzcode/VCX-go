@@ -142,13 +142,14 @@ func seconds(d time.Duration) float64 {
 	return float64(d.Microseconds()) / 1e6
 }
 
-// sizeOf is how much a directory tree holds: its bytes and its files.
+// sizeOf is how much a directory tree holds: the bytes of its files and how many they are. A symbolic link is not
+// counted: MySQL's archive holds thirty-four, and the first lab gives the bytes of the files alone.
 func sizeOf(t *testing.T, dir string) (int64, int) {
 	t.Helper()
 	var bytes int64
 	files := 0
 	if err := filepath.WalkDir(dir, func(_ string, d os.DirEntry, err error) error {
-		if err != nil || d.IsDir() {
+		if err != nil || d.IsDir() || d.Type()&os.ModeSymlink != 0 {
 			return err
 		}
 		info, err := d.Info()
