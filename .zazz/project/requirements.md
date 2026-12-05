@@ -122,12 +122,12 @@ Numbered so that specifications can cite them and tests can name them. The last 
 | NFR-7 | After the binaries are cached, the lab is up in under 60 seconds; CI in under 10 minutes | Measured in CI |
 | NFR-8 | In the functional baseline, bad input never ends a service, and logs carry no passwords or tokens | Tests, review |
 | NFR-9 | No telemetry; no third-party call of the lab's own | Review; the outbound record |
-| NFR-10 | Catalogue entries point at files that exist; registered files match their hashes | `scenario:check` |
+| NFR-10 | Catalogue entries point at files that exist; registered files match their hashes | `go tool scenario check` |
 | NFR-11 | Nothing is added that matters only for an application that stays up | Review |
-| NFR-12 | A document or a code file stays under about 400 lines; generated code is exempt | `size:check` |
+| NFR-12 | A document or a code file stays under about 400 lines; generated code is exempt | `go tool size check` |
 | NFR-13 | A service module requires no other service's module, and imports no other service's generated client; only the gateway holds clients | A test over `go.mod` files and imports |
 | NFR-14 | A service brings no dialer or resolver of its own: its outbound traffic goes through the shared, recorded one | A test over imports and a review rule |
-| NFR-15 | Generated code is committed, excluded from the size rule and the hash ground truth | `size:check`, `scenario:check` |
+| NFR-15 | Generated code is committed, excluded from the size rule and the hash ground truth | `go tool size check`, `go tool scenario check` |
 
 ## Out of scope
 

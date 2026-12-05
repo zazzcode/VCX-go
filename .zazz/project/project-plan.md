@@ -52,12 +52,12 @@ VCX-nestjs (released as `v1.0.0` on 2026-12-01) answers for one stack: NestJS on
 | ID | Criterion | Verified by |
 | --- | --- | --- |
 | SC1 | After Step 5, a fresh clone builds with the Go toolchain alone and starts with one command on `127.0.0.1`, needing nothing but the two one-time engine downloads; stopping it leaves no engine process, no temporary directory and no certificate file behind | The setup commands, run from a clean clone |
-| SC2 | Every one of the 101 scenarios has an ID, a catalogue entry with its span, documentation with a verified reproduction, a test proving the exploit, and a counterpart asserted inert for the identical payload, or a hardened value | `scenario:check` and the suites in CI |
-| SC3 | Ground truth is generated from one source: hashes, scanner expectations, the `govulncheck` snapshot. Drift fails CI | `scenario:check`, `audit:check` |
-| SC4 | Every OWASP Top 10:2025 category, every Top 10:2021 category and every API Security Top 10:2023 category has at least one scenario or pin | `coverage:check` |
+| SC2 | Every one of the 101 scenarios has an ID, a catalogue entry with its span, documentation with a verified reproduction, a test proving the exploit, and a counterpart asserted inert for the identical payload, or a hardened value | `go tool scenario check` and the suites in CI |
+| SC3 | Ground truth is generated from one source: hashes, scanner expectations, the `govulncheck` snapshot. Drift fails CI | `go tool scenario check`, `go tool audit check` |
+| SC4 | Every OWASP Top 10:2025 category, every Top 10:2021 category and every API Security Top 10:2023 category has at least one scenario or pin | `go tool coverage check` |
 | SC5 | 101 scenarios in code (gateway 26, accounts 31, trading 27, notifications 17) and about 8 pins; about one and a half safe operations for every vulnerable one, counted again in Step 0 | The catalogue and the counts of each service specification |
 | SC6 | A scanner run can be scored without reading the repository, and read by span: a missed `expectedFinding: true` row is a false negative, a flagged counterpart row a false positive | `tests/expected-scanner-findings.json`, with `span` on every row |
-| SC7 | At least four modules at a vulnerable version in one service and a patched version in another | `coverage:check`, the snapshot |
+| SC7 | At least four modules at a vulnerable version in one service and a patched version in another | `go tool coverage check`, the snapshot |
 | SC8 | No scenario can be removed by a well-meaning refactor without a test failing | The suites |
 | SC9 | Every service is built and tested on its own, with no other service running | Each service's integration suite |
 | SC10 | No service calls another service, and no service module requires another's | A test over every `go.mod` and every import |

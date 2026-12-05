@@ -29,6 +29,6 @@ VCX-nestjs pins eight npm packages at vulnerable versions, one workspace each, s
 ## Consequences
 
 - Minimum version selection decides what a pin is: a pin is confirmed with `go list -m` in its service before it is snapshotted, and one raised by a sibling dependency moves service or is dropped, with the owner.
-- `coverage:check` asks for four modules vulnerable in one service and patched in another.
-- `audit:update` adds advisories freely; one leaves only by name.
+- `go tool coverage check` asks for four modules vulnerable in one service and patched in another.
+- `go tool audit update` adds advisories freely; one leaves only by name.
 - The owner turns off Dependabot security updates before Step 2.
