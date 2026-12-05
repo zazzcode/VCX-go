@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -61,6 +62,15 @@ func TestReadRefusesADirectoryWithoutAGoMod(t *testing.T) {
 	}
 	if _, err := Find(t.TempDir()); err == nil {
 		t.Errorf("Find answered modules for a directory with no go.mod")
+	}
+}
+
+func TestReadSaysWhatTheGoCommandSaysOfABrokenGoMod(t *testing.T) {
+	// A go.mod the go command cannot parse is refused with the command's own line, which names the fault.
+	dir := tree(t, map[string]string{"go.mod": "module example.invalid/a\n\ngo 1.27\n\nrequire github.com/example/one v2\n"})
+	_, err := Read(dir)
+	if err == nil || !strings.Contains(err.Error(), `version "v2.0.0" invalid: should be v0 or v1, not v2`) {
+		t.Errorf("Read of a broken go.mod: %v; the go command's line was expected in it", err)
 	}
 }
 

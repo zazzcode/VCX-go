@@ -16,8 +16,8 @@ import (
 )
 
 // TestServicesStandAlone is AC2, the star in the module graph (SC10, NFR-13, NFR-14). It reads what a service's own code
-// holds: its go.mod file, the imports of its files that are neither tests nor generated, and what they construct. A
-// deliberate violation in a scratch branch fails here; one run of it is recorded in the specification's run log.
+// holds: its go.mod file, the imports of its files that are neither tests nor generated, and what they make of net and
+// net/http. A deliberate violation in a scratch branch fails here; one run of it is recorded in the specification's run log.
 func TestServicesStandAlone(t *testing.T) {
 	all := modulesOf(t)
 	for _, service := range slices.DeleteFunc(slices.Clone(all), func(m moduleOf) bool { return !m.at.IsService() }) {
@@ -34,16 +34,17 @@ func TestServicesStandAlone(t *testing.T) {
 					}
 				}
 			})
-			t.Run("imports no other service's generated package", func(t *testing.T) {
+			t.Run("imports no other service's code", func(t *testing.T) {
+				// No service imports another's code. Of the generated packages, under proto/, a service behind the
+				// gateway imports the common one and its own; the gateway imports every service's, since it holds the clients.
+				gateway := service.at.Name() == "gateway"
 				for file, imports := range service.imports(t) {
 					for _, path := range imports {
-						prefix := modules.Root + "/proto/"
-						if !strings.HasPrefix(path, prefix) {
-							continue
-						}
-						own := "common/ or " + service.at.Name() + "/"
-						if rest := strings.TrimPrefix(path, prefix); !strings.HasPrefix(rest, "common/") && !strings.HasPrefix(rest, service.at.Name()+"/") {
-							t.Errorf("%s imports %s; a service's own generated packages are %s", file, path, own)
+						switch owner, generated := serviceOf(path); {
+						case !generated && owner != "":
+							t.Errorf("%s imports %s, the code of another service", file, path)
+						case generated && owner != "" && owner != service.at.Name() && !gateway:
+							t.Errorf("%s imports %s; a service's own generated packages are common/ and its own", file, path)
 						}
 					}
 				}
@@ -74,6 +75,21 @@ func TestServicesStandAlone(t *testing.T) {
 func other(path, except string) bool {
 	service := strings.TrimPrefix(path, modules.Root+"/")
 	return slices.Contains(modules.Services, service) && path != except
+}
+
+// serviceOf says of an import path which service's it is: its code, under the service's module, or its generated
+// package, under proto/<service>/v1. The owner is empty for a path that is no service's.
+func serviceOf(path string) (owner string, generated bool) {
+	rest, ok := strings.CutPrefix(path, modules.Root+"/")
+	if !ok {
+		return "", false
+	}
+	rest, generated = strings.CutPrefix(rest, "proto/")
+	owner, _, _ = strings.Cut(rest, "/")
+	if !slices.Contains(modules.Services, owner) {
+		return "", generated
+	}
+	return owner, generated
 }
 
 // sources lists a module's Go files that are its own code: not tests, not generated, not under a directory whose name
@@ -150,9 +166,9 @@ func (m moduleOf) imports(t *testing.T) map[string][]string {
 	return found
 }
 
-// An outbound is what a service may not make or use of its own, from one package: a value of a type, the package's
-// default, or a package function. internal/labnet exists for all three: its dialer and resolver record what they are
-// asked for, and its client guards the address.
+// An outbound is what a service may not make or use of its own, from one package, by its import path: its type made, the
+// package's default, a package function. internal/labnet exists for all three: its dialer and resolver record what they
+// are asked for, and its client guards the address.
 type outbound struct {
 	construct, useDefault, call []string
 }
@@ -161,16 +177,18 @@ var ownOutbound = map[string]outbound{
 	"net": {
 		construct:  []string{"Dialer", "Resolver"},
 		useDefault: []string{"DefaultResolver"},
-		call:       []string{"Dial", "DialTimeout", "LookupAddr", "LookupCNAME", "LookupHost", "LookupIP", "LookupMX", "LookupTXT"},
+		call:       []string{"Dial", "DialTimeout", "LookupAddr", "LookupCNAME", "LookupHost", "LookupIP", "LookupMX", "LookupNS", "LookupPTR", "LookupPort", "LookupSRV", "LookupTXT"},
 	},
-	"http": {
+	"net/http": {
 		construct:  []string{"Client"},
 		useDefault: []string{"DefaultClient", "DefaultTransport"},
 		call:       []string{"Get", "Head", "Post", "PostForm"},
 	},
 }
 
-// ownOutboundOf lists, for each of a module's own files, the dialer, resolver or HTTP client it makes or uses of its own.
+// ownOutboundOf lists, for each of a module's own files, the dialer, resolver or HTTP client it makes or uses of its
+// own. Its type is made by a composite literal, a conversion, new, or a variable, a field or a named type that holds it
+// by value; a pointer to it makes nothing.
 func (m moduleOf) ownOutboundOf(t *testing.T) map[string][]string {
 	t.Helper()
 	found := map[string][]string{}
@@ -182,7 +200,7 @@ func (m moduleOf) ownOutboundOf(t *testing.T) map[string][]string {
 			if _, ok := ownOutbound[path]; !ok {
 				continue
 			}
-			local := path
+			local := path[strings.LastIndex(path, "/")+1:] // imported without a name, a package is named by the last of its path
 			if spec.Name != nil {
 				local = spec.Name.Name
 			}
@@ -191,43 +209,66 @@ func (m moduleOf) ownOutboundOf(t *testing.T) map[string][]string {
 				uses = append(uses, "imports "+path+" into the file's own names")
 			}
 		}
-		member := func(sel *ast.SelectorExpr, of func(outbound) []string) (string, bool) {
+		// member names the package member a selector names, as the file writes it, when it is of the kind asked for.
+		member := func(sel *ast.SelectorExpr, kind func(outbound) []string) (string, bool) {
 			x, ok := sel.X.(*ast.Ident)
 			if !ok {
 				return "", false
 			}
 			path, ok := imported[x.Name]
-			if !ok || !slices.Contains(of(ownOutbound[path]), sel.Sel.Name) {
+			if !ok || !slices.Contains(kind(ownOutbound[path]), sel.Sel.Name) {
 				return "", false
 			}
-			return path + "." + sel.Sel.Name, true
+			return x.Name + "." + sel.Sel.Name, true
 		}
-		construct := func(o outbound) []string { return o.construct }
+		made := func(o outbound) []string { return o.construct }
+		byValue := func(expr ast.Expr) { // what a declaration holds of the type by value
+			valueTypes(expr, func(sel *ast.SelectorExpr) {
+				if use, ok := member(sel, made); ok {
+					uses = append(uses, "a variable, a field or a type of "+use)
+				}
+			})
+		}
 		ast.Inspect(file, func(node ast.Node) bool {
 			switch node := node.(type) {
 			case *ast.CompositeLit:
 				if sel, ok := node.Type.(*ast.SelectorExpr); ok {
-					if use, ok := member(sel, construct); ok {
+					if use, ok := member(sel, made); ok {
 						uses = append(uses, use+"{}")
 					}
+					break
 				}
+				valueTypes(node.Type, func(sel *ast.SelectorExpr) { // a slice, a map or a struct of them by value
+					if use, ok := member(sel, made); ok {
+						uses = append(uses, "a composite literal of "+use)
+					}
+				})
 			case *ast.SelectorExpr:
 				if use, ok := member(node, func(o outbound) []string { return o.useDefault }); ok {
 					uses = append(uses, use)
 				}
+				if use, ok := member(node, func(o outbound) []string { return o.call }); ok {
+					uses = append(uses, use+"()")
+				}
 			case *ast.CallExpr:
-				if sel, ok := node.Fun.(*ast.SelectorExpr); ok {
-					if use, ok := member(sel, func(o outbound) []string { return o.call }); ok {
+				if sel, ok := node.Fun.(*ast.SelectorExpr); ok { // a conversion makes one
+					if use, ok := member(sel, made); ok {
 						uses = append(uses, use+"()")
 					}
 				}
 				if ident, ok := node.Fun.(*ast.Ident); ok && ident.Name == "new" && len(node.Args) == 1 {
 					if sel, ok := node.Args[0].(*ast.SelectorExpr); ok {
-						if use, ok := member(sel, construct); ok {
+						if use, ok := member(sel, made); ok {
 							uses = append(uses, "new("+use+")")
 						}
 					}
 				}
+			case *ast.ValueSpec:
+				byValue(node.Type)
+			case *ast.Field:
+				byValue(node.Type)
+			case *ast.TypeSpec:
+				byValue(node.Type)
 			}
 			return true
 		})
@@ -236,4 +277,102 @@ func (m moduleOf) ownOutboundOf(t *testing.T) map[string][]string {
 		}
 	}
 	return found
+}
+
+// valueTypes visits the type names expr holds that are not behind a pointer: a value of net.Dialer is a dialer, a
+// *net.Dialer only a reference to one.
+func valueTypes(expr ast.Expr, visit func(*ast.SelectorExpr)) {
+	switch e := expr.(type) {
+	case *ast.StarExpr:
+	case *ast.SelectorExpr:
+		visit(e)
+	case *ast.ParenExpr:
+		valueTypes(e.X, visit)
+	case *ast.ArrayType:
+		valueTypes(e.Elt, visit)
+	case *ast.Ellipsis:
+		valueTypes(e.Elt, visit)
+	case *ast.MapType:
+		valueTypes(e.Key, visit)
+		valueTypes(e.Value, visit)
+	}
+}
+
+func TestServiceOf(t *testing.T) {
+	// What is a service's, as an import path says it: its code under its module, its generated package under proto/;
+	// anything else is no service's, the common packages and a shared library included.
+	for path, want := range map[string]struct {
+		owner     string
+		generated bool
+	}{
+		"net/http":                              {},
+		modules.Root:                            {},
+		modules.Root + "/internal/labnet":       {},
+		modules.Root + "/proto/common/v1":       {generated: true},
+		modules.Root + "/proto/accounts/v1":     {owner: "accounts", generated: true},
+		modules.Root + "/accounts/internal/api": {owner: "accounts"},
+		modules.Root + "/gateway/clients":       {owner: "gateway"},
+	} {
+		if owner, generated := serviceOf(path); owner != want.owner || generated != want.generated {
+			t.Errorf("serviceOf(%q) is %q, %t; %q, %t was expected", path, owner, generated, want.owner, want.generated)
+		}
+	}
+}
+
+func TestOwnOutboundOfSeesWhatAFileMakes(t *testing.T) {
+	// The ways a file makes or takes a dialer, a resolver or an HTTP client of its own, each once, with net and http
+	// imported under their names and net under another; and what it may do, which is not listed.
+	const file = `package api
+
+import (
+	"net"
+	"net/http"
+	renamed "net"
+)
+
+type holds struct {
+	net.Resolver
+	client *http.Client
+}
+
+var (
+	zero net.Dialer
+	one  renamed.Resolver
+)
+
+func f(address string) {
+	_ = net.Dialer{}
+	_ = &http.Client{}
+	_ = new(net.Resolver)
+	_ = http.Client(*new(http.Client))
+	_ = []renamed.Dialer{{}}
+	_, _ = http.DefaultClient, net.DefaultResolver
+	_, _ = net.Dial("tcp", address)
+	_, _ = http.Get("http://" + address)
+	_ = http.DefaultTransport
+	_ = http.NewRequest
+	_ = net.Listen
+	_ = (&holds{}).client
+	_ = one
+}
+`
+	root := t.TempDir()
+	dir := filepath.Join(root, "svc", "internal", "api")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "x.go"), []byte(file), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	module := moduleOf{at: modules.Module{Path: "svc", Module: modules.Root + "/svc"}, root: root}
+	uses := module.ownOutboundOf(t)["svc/internal/api/x.go"]
+	want := []string{
+		"a composite literal of renamed.Dialer", "a variable, a field or a type of net.Dialer", "a variable, a field or a type of net.Resolver",
+		"a variable, a field or a type of renamed.Resolver", "http.Client()", "http.Client{}", "http.DefaultClient", "http.DefaultTransport", "http.Get()",
+		"net.DefaultResolver", "net.Dial()", "net.Dialer{}", "new(http.Client)", "new(net.Resolver)",
+	}
+	slices.Sort(uses)
+	if !slices.Equal(uses, want) {
+		t.Errorf("the file's outbound uses are\n%q\nand were expected as\n%q", uses, want)
+	}
 }

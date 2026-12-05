@@ -6,6 +6,7 @@ package modules
 import (
 	"cmp"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -122,7 +123,8 @@ type GoMod struct {
 	Tool      []Tool
 }
 
-// Read runs `go mod edit -json` in a module's directory, with GOWORK=off, and decodes what it prints.
+// Read runs `go mod edit -json` in a module's directory, with GOWORK=off, and decodes what it prints. A go.mod the go
+// command cannot read is named with what the command says of it.
 func Read(dir string) (GoMod, error) {
 	var mod GoMod
 	cmd := exec.Command("go", "mod", "edit", "-json")
@@ -130,6 +132,10 @@ func Read(dir string) (GoMod, error) {
 	cmd.Env = append(os.Environ(), "GOWORK=off")
 	out, err := cmd.Output()
 	if err != nil {
+		var exit *exec.ExitError
+		if errors.As(err, &exit) && len(exit.Stderr) > 0 {
+			return mod, fmt.Errorf("modules: %s: go mod edit -json: %w: %s", dir, err, strings.TrimSpace(string(exit.Stderr)))
+		}
 		return mod, fmt.Errorf("modules: %s: go mod edit -json: %w", dir, err)
 	}
 	if err := json.Unmarshal(out, &mod); err != nil {
