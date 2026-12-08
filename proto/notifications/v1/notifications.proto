@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package vcx.notifications.v1;
+
+option go_package = "github.com/zazzcode/VCX-go/proto/notifications/v1;notificationsv1";
+
+import "google/protobuf/timestamp.proto";
+import "common/v1/page.proto";
+
+// Announcement is a notice sent to the users of the lab.
+message Announcement {
+  string id = 1;
+  string title = 2;
+  string body = 3;
+  // The user who wrote it.
+  string author_id = 4;
+  google.protobuf.Timestamp created_at = 5;
+  // When it was sent; absent while it is not.
+  google.protobuf.Timestamp sent_at = 6;
+}
+
+// Notifications is the service of the alerts, their deliveries and the announcements.
+service Notifications {
+  // ListAnnouncements is the announcements, a page of them.
+  rpc ListAnnouncements(ListAnnouncementsRequest) returns (ListAnnouncementsResponse);
+}
+
+message ListAnnouncementsRequest {
+  // Which page; the first fifty when absent.
+  vcx.common.v1.Page page = 1;
+}
+
+message ListAnnouncementsResponse {
+  repeated Announcement announcements = 1;
+}
